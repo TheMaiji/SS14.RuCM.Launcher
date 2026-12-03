@@ -44,7 +44,7 @@ public interface IEngineManager
 
         // Because engine modules are solely identified by *minimum* version,
         // we have to double-check that there isn't a newer version of the module available for the relevant engine.
-        var engineVersionObj = Version.Parse(engineVersion);
+        var engineVersionObj = Version.Parse(engineVersion == RuCmEngine.Version ? RuCmEngine.CompatibilityVersion : engineVersion);
         var selectedVersion = moduleData.Versions
             .Select(kv => new { Version = Version.Parse(kv.Key), kv.Key, kv.Value })
             .Where(kv => engineVersionObj >= kv.Version)

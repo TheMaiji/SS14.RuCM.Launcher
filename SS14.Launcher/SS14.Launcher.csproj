@@ -86,8 +86,8 @@
     <RobustLinkAssemblies Include="TerraFX.Interop.Windows" />
   </ItemGroup>
   <ItemGroup>
-    <None Remove="signing_key" />
-    <Content Include="signing_key">
+    <None Remove="signing_key;rucm_signing_key" />
+    <Content Include="signing_key;rucm_signing_key">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

@@ -36,6 +36,9 @@ public sealed partial class EngineManagerDynamic : IEngineManager
 
     public string GetEnginePath(string engineVersion)
     {
+        if (engineVersion == RuCmEngine.Version)
+            return Path.Combine(LauncherPaths.DirEngineInstallations, $"{engineVersion}.zip");
+
 #if DEVELOPMENT
         if (_cfg.GetCVar(CVars.EngineOverrideEnabled))
         {
@@ -63,6 +66,9 @@ public sealed partial class EngineManagerDynamic : IEngineManager
 
     public string GetEngineSignature(string engineVersion)
     {
+        if (engineVersion == RuCmEngine.Version)
+            return RuCmEngine.Signature;
+
 #if DEVELOPMENT
         if (_cfg.GetCVar(CVars.EngineOverrideEnabled))
             return "DEADBEEF";
@@ -76,6 +82,9 @@ public sealed partial class EngineManagerDynamic : IEngineManager
         Helpers.DownloadProgressCallback? progress = null,
         CancellationToken cancel = default)
     {
+        if (RuCmEngine.IsRuCmVersion(engineVersion))
+            return await RuCmEngine.Install(engineVersion, _http, LauncherPaths.DirEngineInstallations, cancel);
+
 #if DEVELOPMENT
         if (_cfg.GetCVar(CVars.EngineOverrideEnabled))
         {
@@ -353,7 +362,8 @@ public sealed partial class EngineManagerDynamic : IEngineManager
         var modulesUsed = new HashSet<(string, string)>();
         foreach (var (name, version) in origModulesUsed)
         {
-            if (name == "Robust" && await GetVersionInfo(version) is { } redirect)
+            if (name == "Robust" && !RuCmEngine.IsRuCmVersion(version) &&
+                await GetVersionInfo(version) is { } redirect)
             {
                 modulesUsed.Add(("Robust", redirect.Version));
             }
@@ -375,6 +385,9 @@ public sealed partial class EngineManagerDynamic : IEngineManager
 
             await Task.Run(() => File.Delete(path));
         }
+
+        if (!modulesUsed.Contains(("Robust", RuCmEngine.Version)))
+            File.Delete(GetEnginePath(RuCmEngine.Version));
 
         // Cull modules
         var toCullModules = _cfg.EngineModules.Where(m => !modulesUsed.Contains((m.Name, m.Version))).ToArray();

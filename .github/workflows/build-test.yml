@@ -2,9 +2,9 @@ name: Build & Test
 
 on:
   push:
-    branches: [ master ]
+    branches: [ master, rucm/distribution ]
   pull_request:
-    branches: [ master ]
+    branches: [ master, rucm/distribution ]
 
 jobs:
   build:
@@ -23,4 +23,4 @@ jobs:
     - name: Build
       run: dotnet build --configuration Release --no-restore
     - name: SS14.Launcher.Tests
-      run: dotnet test SS14.Launcher.Tests/SS14.Launcher.Tests.csproj -v n
+      run: dotnet test SS14.Launcher.Tests/SS14.Launcher.Tests.csproj --configuration Release --no-build

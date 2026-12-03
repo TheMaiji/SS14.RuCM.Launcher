@@ -9,7 +9,7 @@ namespace SS14.Launcher;
 /// </summary>
 public static class LauncherPaths
 {
-    public static readonly string AppDataPath = Path.Combine("Space Station 14", GetAppDataName());
+    public static readonly string AppDataPath = Path.Combine("RuCM", "launcher");
     public static readonly string EngineInstallationsDirName = "engines";
     public static readonly string EngineModulesDirName = "modules";
     public static readonly string ServerContentDirName = "server content";
@@ -32,6 +32,7 @@ public static class LauncherPaths
     public static readonly string PathClientStdoutLog = Path.Combine(DirLogs, ClientStdoutLogName);
     public static readonly string PathClientStderrLog = Path.Combine(DirLogs, ClientStderrLogName);
     public static readonly string PathPublicKey = Path.Combine(DirLauncherInstall, "signing_key");
+    public static readonly string PathRuCmPublicKey = Path.Combine(DirLauncherInstall, "rucm_signing_key");
     public static readonly string PathContentDb = Path.Combine(DirLocalData, "content.db");
     public static readonly string PathOverrideAssetsDb = Path.Combine(DirLocalData, "override_assets.db");
 
@@ -89,14 +90,5 @@ public static class LauncherPaths
         }
 
         return GetUserDataDir();
-    }
-
-    private static string GetAppDataName()
-    {
-        var envVar = Environment.GetEnvironmentVariable("SS14_LAUNCHER_APPDATA_NAME");
-        if (!string.IsNullOrEmpty(envVar))
-            return envVar;
-
-        return "launcher";
     }
 }

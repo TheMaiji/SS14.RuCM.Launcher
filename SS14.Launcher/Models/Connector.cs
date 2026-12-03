@@ -501,8 +501,9 @@ public partial class Connector : ObservableObject
         IEnumerable<string> extraArgs,
         List<(string, string)> env)
     {
-        var pubKey = LauncherPaths.PathPublicKey;
         var engineVersion = launchInfo.ModuleInfo.Single(x => x.Module == "Robust").Version;
+        var isRuCm = engineVersion == RuCmEngine.Version;
+        var pubKey = isRuCm ? LauncherPaths.PathRuCmPublicKey : LauncherPaths.PathPublicKey;
         var binPath = _engineManager.GetEnginePath(engineVersion);
         var sig = _engineManager.GetEngineSignature(engineVersion);
 
@@ -535,7 +536,9 @@ public partial class Connector : ObservableObject
             }
         }
 
-        if (_cfg.GetCVar(CVars.DisableSigning))
+        if (isRuCm)
+            startInfo.EnvironmentVariables.Remove("SS14_DISABLE_SIGNING");
+        else if (_cfg.GetCVar(CVars.DisableSigning))
             EnvVar("SS14_DISABLE_SIGNING", "true");
 
         EnvVar("SS14_LAUNCHER_PATH", Process.GetCurrentProcess().MainModule!.FileName);

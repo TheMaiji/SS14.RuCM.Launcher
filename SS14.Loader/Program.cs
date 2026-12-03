@@ -18,10 +18,10 @@ internal class Program
 
     private readonly IFileApi _fileApi;
 
-    private Program(string robustPath, string[] engineArgs)
+    private Program(byte[] robustBytes, string[] engineArgs)
     {
         _engineArgs = engineArgs;
-        var zipArchive = new ZipArchive(File.OpenRead(robustPath), ZipArchiveMode.Read);
+        var zipArchive = new ZipArchive(new MemoryStream(robustBytes, writable: false), ZipArchiveMode.Read);
 
         AssemblyLoadContext.Default.Resolving += LoadContextOnResolving;
         AssemblyLoadContext.Default.ResolvingUnmanagedDll += LoadContextOnResolvingUnmanaged;
@@ -175,7 +175,7 @@ internal class Program
         if (!SignatureAlgorithm.Ed25519.Verify(pubKey, robustBytes, sig))
         {
             // ONLY allow disabling signing on debug mode.
-#if !RELEASE
+#if DEBUG
             var disableVar = Environment.GetEnvironmentVariable("SS14_DISABLE_SIGNING");
             if (!string.IsNullOrEmpty(disableVar) && bool.Parse(disableVar))
             {
@@ -189,7 +189,7 @@ internal class Program
             }
         }
 
-        var program = new Program(robustPath, args[3..]);
+        var program = new Program(robustBytes, args[3..]);
         if (!program.Run())
         {
             return 3;
