@@ -37,7 +37,7 @@ public sealed partial class EngineManagerDynamic : IEngineManager
     public string GetEnginePath(string engineVersion)
     {
         if (engineVersion == RuCmEngine.Version)
-            return Path.Combine(LauncherPaths.DirEngineInstallations, $"{engineVersion}.zip");
+            return RuCmEngine.GetCachePath(LauncherPaths.DirRuCmEngineInstallations);
 
 #if DEVELOPMENT
         if (_cfg.GetCVar(CVars.EngineOverrideEnabled))
@@ -77,13 +77,16 @@ public sealed partial class EngineManagerDynamic : IEngineManager
         return _cfg.EngineInstallations.Lookup(engineVersion).Value.Signature;
     }
 
+    public Task<EngineInstallationResult> DownloadEnhancedEngineIfNecessary(CancellationToken cancel) =>
+        RuCmEngine.Install(_http, LauncherPaths.DirRuCmEngineInstallations, cancel);
+
     public async Task<EngineInstallationResult> DownloadEngineIfNecessary(
         string engineVersion,
         Helpers.DownloadProgressCallback? progress = null,
         CancellationToken cancel = default)
     {
         if (RuCmEngine.IsRuCmVersion(engineVersion))
-            return await RuCmEngine.Install(engineVersion, _http, LauncherPaths.DirEngineInstallations, cancel);
+            throw new UpdateException("Server and bundle metadata must use a compatibility engine version.");
 
 #if DEVELOPMENT
         if (_cfg.GetCVar(CVars.EngineOverrideEnabled))
@@ -95,7 +98,7 @@ public sealed partial class EngineManagerDynamic : IEngineManager
 #endif
 
         var foundVersion = await GetVersionInfo(engineVersion, cancel: cancel);
-        if (foundVersion == null)
+        if (foundVersion == null || RuCmEngine.IsRuCmVersion(foundVersion.Version))
             throw new UpdateException("Unable to find engine version in manifest!");
 
         if (foundVersion.Info.Insecure)
@@ -386,9 +389,6 @@ public sealed partial class EngineManagerDynamic : IEngineManager
             await Task.Run(() => File.Delete(path));
         }
 
-        if (!modulesUsed.Contains(("Robust", RuCmEngine.Version)))
-            File.Delete(GetEnginePath(RuCmEngine.Version));
-
         // Cull modules
         var toCullModules = _cfg.EngineModules.Where(m => !modulesUsed.Contains((m.Name, m.Version))).ToArray();
 
@@ -420,6 +420,9 @@ public sealed partial class EngineManagerDynamic : IEngineManager
         {
             File.Delete(file);
         }
+
+        if (Directory.Exists(LauncherPaths.DirRuCmEngineInstallations))
+            Helpers.ClearDirectory(LauncherPaths.DirRuCmEngineInstallations);
 
         foreach (var dir in Directory.EnumerateDirectories(LauncherPaths.DirModuleInstallations))
         {

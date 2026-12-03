@@ -94,7 +94,7 @@ public partial class Connector : ObservableObject
     {
         Status = ConnectionStatus.Connecting;
 
-        var (info, parsedAddr, infoAddr) = await GetServerInfoAsync(address, cancel);
+        var (info, parsedAddr, infoAddr, responseInfoAddr) = await GetServerInfoAsync(address, cancel);
 
         await HandlePrivacyPolicyAsync(info, cancel);
 
@@ -104,7 +104,12 @@ public partial class Connector : ObservableObject
         // Must have been set when retrieving build info (inferred to be automatic zipping).
         Debug.Assert(info.BuildInformation != null, "info.BuildInformation != null");
 
-        var installation = await RunUpdateAsync(info.BuildInformation, cancel);
+        var useEnhanced = RuCmEngineSelection.UseEnhanced(
+            info.BuildInformation.EngineVersion, infoAddr, responseInfoAddr,
+            Environment.GetEnvironmentVariable("RUCM_TRUSTED_SERVER"),
+            Environment.GetEnvironmentVariable("RUCM_ENGINE_MODE"), RuCmEngine.SupportsCurrentPlatform());
+
+        var installation = await RunUpdateAsync(info.BuildInformation, cancel, useEnhanced);
 
         var connectAddress = GetConnectAddress(info, infoAddr);
 
@@ -388,7 +393,7 @@ public partial class Connector : ObservableObject
             }
 
             // Launch client.
-            return await LaunchClient(launchInfo, args, cVars);
+            return await LaunchClient(launchInfo, args, cVars, serverBuildInformation?.EngineVersion);
         }
         catch (Exception e)
         {
@@ -421,9 +426,10 @@ public partial class Connector : ObservableObject
         }
     }
 
-    private async Task<ContentLaunchInfo> RunUpdateAsync(ServerBuildInformation info, CancellationToken cancel)
+    private async Task<ContentLaunchInfo> RunUpdateAsync(
+        ServerBuildInformation info, CancellationToken cancel, bool useEnhanced = false)
     {
-        var installation = await _updater.RunUpdateForLaunchAsync(info, cancel);
+        var installation = await _updater.RunUpdateForLaunchAsync(info, cancel, useEnhanced);
         if (installation == null)
         {
             throw new ConnectException(ConnectionStatus.UpdateError);
@@ -447,7 +453,7 @@ public partial class Connector : ObservableObject
         return installation;
     }
 
-    private async Task<(ServerInfo, Uri, Uri)> GetServerInfoAsync(string address, CancellationToken cancel)
+    private async Task<(ServerInfo, Uri, Uri, Uri?)> GetServerInfoAsync(string address, CancellationToken cancel)
     {
         if (!UriHelper.TryParseSs14Uri(address, out var parsedAddress))
         {
@@ -460,7 +466,10 @@ public partial class Connector : ObservableObject
 
         try
         {
-            var info = await _http.GetFromJsonAsync<ServerInfo>(infoAddr, cancel) ?? throw new InvalidDataException();
+            using var response = await _http.GetAsync(infoAddr, HttpCompletionOption.ResponseHeadersRead, cancel);
+            response.EnsureSuccessStatusCode();
+            var info = await response.Content.ReadFromJsonAsync<ServerInfo>(cancellationToken: cancel)
+                ?? throw new InvalidDataException();
             if (info.BuildInformation is {} buildInfo && (buildInfo.Acz || string.IsNullOrEmpty(buildInfo.DownloadUrl)))
             {
                 var acz = info.BuildInformation.Acz;
@@ -476,7 +485,7 @@ public partial class Connector : ObservableObject
                     info.BuildInformation.ManifestDownloadUrl = new Uri(apiAddress, "download").ToString();
                 }
             }
-            return (info, parsedAddress, infoAddr);
+            return (info, parsedAddress, infoAddr, response.RequestMessage?.RequestUri);
         }
         catch (Exception e) when (e is JsonException or HttpRequestException or InvalidDataException)
         {
@@ -499,7 +508,8 @@ public partial class Connector : ObservableObject
     private async Task<Process?> LaunchClient(
         ContentLaunchInfo launchInfo,
         IEnumerable<string> extraArgs,
-        List<(string, string)> env)
+        List<(string, string)> env,
+        string? advertisedEngineVersion)
     {
         var engineVersion = launchInfo.ModuleInfo.Single(x => x.Module == "Robust").Version;
         var isRuCm = engineVersion == RuCmEngine.Version;
@@ -593,6 +603,8 @@ public partial class Connector : ObservableObject
 
         if (process != null)
         {
+            Log.Information("Started Loader for engine build {EngineVersion} (server compatibility version {CompatibilityVersion})",
+                engineVersion, advertisedEngineVersion);
             Log.Debug("Setting up manual-pipe logging for new client with PID {pid}.", process.Id);
 
             var fileStdout = new FileStream(

@@ -60,9 +60,10 @@ public sealed partial class Updater : ObservableObject
 
     public async Task<ContentLaunchInfo?> RunUpdateForLaunchAsync(
         ServerBuildInformation buildInformation,
-        CancellationToken cancel = default)
+        CancellationToken cancel = default,
+        bool useEnhanced = false)
     {
-        return await GuardUpdateAsync(() => RunUpdate(buildInformation, cancel));
+        return await GuardUpdateAsync(() => RunUpdate(buildInformation, cancel, useEnhanced));
     }
 
     public async Task<ContentLaunchInfo?> InstallContentBundleForLaunchAsync(
@@ -112,7 +113,8 @@ public sealed partial class Updater : ObservableObject
 
     private async Task<ContentLaunchInfo> RunUpdate(
         ServerBuildInformation buildInfo,
-        CancellationToken cancel)
+        CancellationToken cancel,
+        bool useEnhanced)
     {
         Status = UpdateStatus.CheckingClientUpdate;
 
@@ -131,7 +133,7 @@ public sealed partial class Updater : ObservableObject
 
         await Task.Run(() => { CullOldContentVersions(con); }, CancellationToken.None);
 
-        return await InstallEnginesForVersion(con, moduleManifest, versionRowId, cancel);
+        return await InstallEnginesForVersion(con, moduleManifest, versionRowId, cancel, useEnhanced);
     }
 
     private async Task<ContentLaunchInfo> InstallContentBundle(
@@ -260,7 +262,8 @@ public sealed partial class Updater : ObservableObject
         SqliteConnection con,
         Lazy<Task<EngineModuleManifest>> moduleManifest,
         long versionRowId,
-        CancellationToken cancel)
+        CancellationToken cancel,
+        bool useEnhanced = false)
     {
         (string, string)[] modules;
 
@@ -274,8 +277,16 @@ public sealed partial class Updater : ObservableObject
             if (robustIndex < 0)
                 throw new UpdateException("Content version has no engine dependency!");
 
-            // Engine version may change here due to manifest version redirects.
-            var engineVersion = await InstallEngineVersionIfMissing(modules[robustIndex].Item2, cancel);
+            var advertisedVersion = modules[robustIndex].Item2;
+            Status = UpdateStatus.DownloadingEngineVersion;
+
+            // The installation ID is for launching. The content DB keeps the server's dependency.
+            string engineVersion;
+            if (useEnhanced && advertisedVersion == RuCmEngine.CompatibilityVersion)
+                engineVersion = (await _engineManager.DownloadEnhancedEngineIfNecessary(cancel)).Version;
+            else
+                engineVersion = await InstallEngineVersionIfMissing(advertisedVersion, cancel);
+
             modules[robustIndex] = ("Robust", engineVersion);
 
             for (var index = 0; index < modules.Length; index++)

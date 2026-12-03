@@ -21,16 +21,17 @@ internal static class RuCmEngine
     public static bool IsRuCmVersion(string version) =>
         version.Contains(VersionMarker, StringComparison.OrdinalIgnoreCase);
 
-    public static async Task<EngineInstallationResult> Install(
-        string version, HttpClient http, string cacheDirectory, CancellationToken cancel)
-    {
-        if (version != Version)
-            throw new UpdateException("Unknown RuCM Enhanced engine version.");
+    public static bool SupportsCurrentPlatform() => RidUtility.FindBestRid(["win-x64"]) != null;
 
-        if (RidUtility.FindBestRid(["win-x64"]) == null)
+    public static string GetCachePath(string cacheDirectory) => Path.Combine(cacheDirectory, Version + ".zip");
+
+    public static async Task<EngineInstallationResult> Install(
+        HttpClient http, string cacheDirectory, CancellationToken cancel)
+    {
+        if (!SupportsCurrentPlatform())
             throw new NoEngineForPlatformException("RuCM Enhanced is available for Windows x64.");
 
-        var path = Path.Combine(cacheDirectory, Version + ".zip");
+        var path = GetCachePath(cacheDirectory);
         if (File.Exists(path))
         {
             await using var cached = File.OpenRead(path);

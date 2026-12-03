@@ -25,6 +25,8 @@ public interface IEngineManager
         Helpers.DownloadProgressCallback? progress = null,
         CancellationToken cancel = default);
 
+    Task<EngineInstallationResult> DownloadEnhancedEngineIfNecessary(CancellationToken cancel);
+
     /// <returns>True if something new had to be installed.</returns>
     Task<bool> DownloadModuleIfNecessary(
         string moduleName,
