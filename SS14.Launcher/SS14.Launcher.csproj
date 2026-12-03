@@ -1,5 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <Import Project="../Launcher.props" />
+  <ItemGroup>
+    <ProjectReference Include="../RuCm.Distribution/RuCm.Distribution.csproj" />
+    <EmbeddedResource Include="rucm_manifest_key" LogicalName="RuCM.ManifestKey" />
+  </ItemGroup>
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <OutputType Condition="'$(Configuration)' == 'Release'">WinExe</OutputType>

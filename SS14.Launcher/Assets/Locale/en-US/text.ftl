@@ -389,3 +389,8 @@ language-selector-language = { $languageName } ({ $englishName })
 
 # Generic "Done!" message used for some buttons.
 button-done = Done!
+
+tab-options-rucm-engine = RuCM engine
+tab-options-rucm-stable = Stable
+tab-options-rucm-experimental = Experimental
+tab-options-rucm-standard = Standard (official)

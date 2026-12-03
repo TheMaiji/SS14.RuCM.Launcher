@@ -1,60 +1,108 @@
-# RuCM engine distribution
+# RuCM Enhanced Engine
 
-The server advertises the standard engine version `297.0.1`. The official
-launcher resolves it normally. RuCM Launcher can select the signed Windows x64
-build `297.0.1-rucm.1` locally for a trusted server. Server metadata, build
-arguments, game protocol and official SS14 authentication follow the regular
-connection path. Official modules are resolved against the advertised
-compatibility version and use the official signing key.
+RuCM Launcher defaults to **Stable** on Windows x64 when connecting to
+`ss14s://play.rumc.dev`. Under **Options → RuCM engine**, select **Experimental**
+to use that channel or **Standard (official)** to use the normal SS14 engine.
+Other servers and unsupported platforms use the normal SS14 engine. The
+launcher uses the server's advertised engine version for game content,
+official engine modules and network compatibility.
 
-## Choose a trusted server and engine
+## Format and trust
 
-Set `RUCM_TRUSTED_SERVER` to the exact server address used to connect. Use
-`ss14s://` for remote servers. For local testing, an `ss14://` loopback address
-is also supported. The URL that served the server information must match the
-configured endpoint. An unset or mismatched trusted address, an unsupported
-platform, or a different compatibility version uses the standard engine.
+The channel URLs are:
 
-Set `RUCM_ENGINE_MODE` to `standard` to use the official engine even on the
-trusted server. Set it to `enhanced` or unset it to enable automatic selection.
-Launch RuCM Launcher from the configured environment. Close any running
-instance before switching so it picks up the new settings.
+- `https://cdn.rumc.dev/engine/stable/manifest.json`
+- `https://cdn.rumc.dev/engine/experimental/manifest.json`
 
-RuCM stores its settings and logs under `%APPDATA%\RuCM\launcher` on Windows.
-The `engines` directory stores official archives and `rucm-engines` stores
-RuCM archives under their separate build IDs. The content database in
-`%LOCALAPPDATA%\RuCM\launcher` uses the original server engine version.
+Each URL serves one JSON object with two Base64 fields, `payload` and
+`signature`. The signature is raw 64-byte Ed25519 over the exact decoded
+payload bytes. The payload is UTF-8 JSON without a BOM. Verification uses
+the original bytes without JSON reserialization. The launcher embeds the
+manifest public key from `SS14.Launcher/rucm_manifest_key`. The existing
+`SS14.Launcher/rucm_signing_key` verifies raw ZIP bytes. Keep the two private
+keys offline.
 
-## Local Windows x64 test
+The schema-1 payload contains `schemaVersion`, `channel`, `sequence`, `buildId`,
+`compatibilityVersion`, `platform` (`win-x64`), `archiveUrl`, `archiveSize`,
+`sha256`, `archiveSignature`, `publishedAt` and `expiresAt`. Publication numbers
+are positive 64-bit integers. Hashes and archive signatures are lowercase hex.
+Use UTC ISO 8601 timestamps and a validity window of at most 30 days.
+A channel manifest names a single build and compatibility version.
 
-Use .NET 10 x64 and run these commands from the launcher repository:
+The launcher obtains a fresh manifest for each connection and verifies its
+signature, channel, time window, compatibility and CDN origin. HTTPS redirects
+are rejected. The highest verified signed publication for each channel is
+recorded atomically in the launcher profile, independently of archive cache
+cleanup. It can reuse an identical publication. A lower publication number or
+different signed payload at the same number fails. A first install has no local
+publication history and accepts a valid, unexpired publication. Maintain
+accurate clocks and use short manifest lifetimes.
+
+During a transient CDN outage, the launcher can use the last accepted,
+unexpired manifest and its cached archive. Invalid or expired manifests,
+invalid certificates and damaged archives stop the Enhanced launch. The
+user can explicitly select Standard. Use **Clear engines** to remove
+a corrupt archive and allow a fresh download. Official archives are in
+`engines`; Enhanced archives are in `rucm-engines`, keyed by SHA-256. The Loader
+verifies the signature again before loading the archive.
+
+## Prepare and verify a release
+
+Build the CLI with .NET 10. On the offline signing machine, put OpenSSL on
+PATH. Supply the original ZIP, its already-created raw Ed25519 signature,
+the public keys from the launcher and the manifest private key in PEM form.
+OpenSSL can prompt for the passphrase to an encrypted key.
 
 ```powershell
-git submodule update --init
-$env:RUCM_TRUSTED_SERVER = 'ss14://localhost:1212'
-$env:RUCM_ENGINE_MODE = 'enhanced'
-$env:RUCM_ENGINE_ARCHIVE = 'C:\Repos\RussianCM\RobustToolbox\release\Robust.Client_win-x64.zip'
-dotnet test SS14.Launcher.Tests -c Release -p:FullRelease=True
-dotnet publish SS14.Launcher -c Release -r win-x64 --self-contained false -p:FullRelease=True -o bin/rucm-local
-dotnet publish SS14.Loader -c Release -r win-x64 --self-contained false -p:FullRelease=True -o bin/rucm-local/loader
-& .\bin\rucm-local\SS14.Launcher.exe $env:RUCM_TRUSTED_SERVER
+dotnet build RuCm.ManifestTool -c Release
+$enginePub = 'SS14.Launcher/rucm_signing_key'
+$manifestPub = 'SS14.Launcher/rucm_manifest_key'
+$archive = 'C:/RuCM-Signing/Robust.Client_win-x64.zip'
+$signature = 'C:/RuCM-Signing/engine.sig'
+$manifestKey = 'C:/OfflineKeys/manifest-private.pem'
+dotnet run --no-build -c Release --project RuCm.ManifestTool -- create stable 1 297.0.1-rucm.1 297.0.1 7 $archive $signature $enginePub $manifestKey $manifestPub stable-1.json
+dotnet run --no-build -c Release --project RuCm.ManifestTool -- verify stable stable-1.json $archive $enginePub $manifestPub
 ```
 
-For the connection test, start a test server with matching game content and
-`297.0.1` in its existing build metadata. Connect with the official launcher,
-then with RuCM Launcher in Enhanced mode, then with RuCM Launcher in Standard
-mode. Check the RuCM launcher log for the actual Loader build ID and compare
-the results for the same server and published content.
+Use the next unpublished sequence for the chosen channel. The CLI writes
+`/engine/packages/<sha256>.zip` into the signed payload. The example sequence
+is for the first publication in a new channel.
 
-The signed fixture checks installation, reuse and rejection of a modified
-cached ZIP. The launcher verifies the size, SHA-256 and Ed25519 signature
-before caching; the Loader independently checks the signature before loading
-assemblies. Use RuCM's clear engine cache action to retry a corrupt download.
+## Stage and publish
 
-## Stage on an HTTPS CDN
+Copy only the signed container and verified archive from the signing
+machine. Stage into a local directory containing the current published
+manifest, if any, so the CLI can check the previous publication number.
 
-Host the exact verified ZIP at an immutable, versioned HTTPS URL. Set
-`RUCM_ENGINE_URL` to that URL in the launcher environment and unset
-`RUCM_ENGINE_ARCHIVE` for CDN testing. Each new engine package needs a new
-build ID and matching pinned metadata. Keep the signing key offline. Verify
-both engine modes against the same server before publishing a build.
+```powershell
+dotnet run --no-build -c Release --project RuCm.ManifestTool -- publish stable stable-1.json $archive $enginePub $manifestPub ./bin/cdn-stage/engine
+```
+
+The CLI verifies both signatures, checks the publication number, writes or
+verifies the immutable ZIP and atomically replaces the local channel manifest
+last. Run a single publishing job per CDN origin. For a remote origin, upload
+and verify the archive at its final URL first. Then atomically replace the
+manifest object with a conditional write against the previous version or
+ETag. Give manifest responses a short cache lifetime or require revalidation.
+Keep immutable archives available for rollback. Production upload is a
+separate, approved step.
+
+For a managed rollback, sign a new manifest using the previous archive and
+build ID, a higher sequence number and a new validity window. Publish it
+using the same procedure. Renew an expiring manifest with a higher sequence
+even when the ZIP is unchanged.
+
+## Verification
+
+```powershell
+dotnet build SS14.Launcher.sln -c Release -p:FullRelease=True
+dotnet test SS14.Launcher.sln -c Release --no-build -p:FullRelease=True
+```
+
+The tests exercise the real update service with a simulated CDN and two
+separate test keys. They cover automatic updates, cache reuse, independent
+channels, compatibility, signatures, expiry, rollback and partial failures.
+For acceptance on staging, additionally install and connect with a previously
+built launcher, publish a second signed build, then reconnect with that same
+launcher and check both publication and build ID in the log. Repeat in
+Standard mode to verify the official engine path.

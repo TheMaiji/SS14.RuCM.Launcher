@@ -30,6 +30,19 @@ public class OptionsTabViewModel : MainWindowTabViewModel
 
     public override string Name => LocalizationManager.Instance.GetString("tab-options-title");
 
+    public int RuCmEngineMode
+    {
+        get => Cfg.GetCVar(CVars.RuCmEngineMode);
+        set
+        {
+            if (value is < RuCmEngineSelection.Stable or > RuCmEngineSelection.Standard)
+                return;
+
+            Cfg.SetCVar(CVars.RuCmEngineMode, value);
+            Cfg.CommitConfig();
+        }
+    }
+
     public bool CompatMode
     {
         get => Cfg.GetCVar(CVars.CompatMode);

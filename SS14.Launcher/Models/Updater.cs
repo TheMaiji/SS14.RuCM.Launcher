@@ -61,9 +61,9 @@ public sealed partial class Updater : ObservableObject
     public async Task<ContentLaunchInfo?> RunUpdateForLaunchAsync(
         ServerBuildInformation buildInformation,
         CancellationToken cancel = default,
-        bool useEnhanced = false)
+        string? ruCmChannel = null)
     {
-        return await GuardUpdateAsync(() => RunUpdate(buildInformation, cancel, useEnhanced));
+        return await GuardUpdateAsync(() => RunUpdate(buildInformation, cancel, ruCmChannel));
     }
 
     public async Task<ContentLaunchInfo?> InstallContentBundleForLaunchAsync(
@@ -114,7 +114,7 @@ public sealed partial class Updater : ObservableObject
     private async Task<ContentLaunchInfo> RunUpdate(
         ServerBuildInformation buildInfo,
         CancellationToken cancel,
-        bool useEnhanced)
+        string? ruCmChannel)
     {
         Status = UpdateStatus.CheckingClientUpdate;
 
@@ -133,7 +133,7 @@ public sealed partial class Updater : ObservableObject
 
         await Task.Run(() => { CullOldContentVersions(con); }, CancellationToken.None);
 
-        return await InstallEnginesForVersion(con, moduleManifest, versionRowId, cancel, useEnhanced);
+        return await InstallEnginesForVersion(con, moduleManifest, versionRowId, cancel, ruCmChannel);
     }
 
     private async Task<ContentLaunchInfo> InstallContentBundle(
@@ -263,9 +263,10 @@ public sealed partial class Updater : ObservableObject
         Lazy<Task<EngineModuleManifest>> moduleManifest,
         long versionRowId,
         CancellationToken cancel,
-        bool useEnhanced = false)
+        string? ruCmChannel = null)
     {
         (string, string)[] modules;
+        RuCm.Distribution.VerifiedEngine? enhanced = null;
 
         {
             Status = UpdateStatus.CheckingClientUpdate;
@@ -281,11 +282,12 @@ public sealed partial class Updater : ObservableObject
             Status = UpdateStatus.DownloadingEngineVersion;
 
             // The installation ID is for launching. The content DB keeps the server's dependency.
-            string engineVersion;
-            if (useEnhanced && advertisedVersion == RuCmEngine.CompatibilityVersion)
-                engineVersion = (await _engineManager.DownloadEnhancedEngineIfNecessary(cancel)).Version;
-            else
-                engineVersion = await InstallEngineVersionIfMissing(advertisedVersion, cancel);
+            if (ruCmChannel != null)
+                enhanced = await RuCmEngine.InstallAsync(ruCmChannel, advertisedVersion, cancel);
+
+            var engineVersion = enhanced == null
+                ? await InstallEngineVersionIfMissing(advertisedVersion, cancel)
+                : advertisedVersion;
 
             modules[robustIndex] = ("Robust", engineVersion);
 
@@ -335,7 +337,7 @@ public sealed partial class Updater : ObservableObject
         _cfg.CommitConfig();
 
         Log.Information("Update done!");
-        return new ContentLaunchInfo(versionRowId, modules);
+        return new ContentLaunchInfo(versionRowId, modules) { RuCmEngine = enhanced };
     }
 
 

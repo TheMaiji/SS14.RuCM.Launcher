@@ -104,12 +104,10 @@ public partial class Connector : ObservableObject
         // Must have been set when retrieving build info (inferred to be automatic zipping).
         Debug.Assert(info.BuildInformation != null, "info.BuildInformation != null");
 
-        var useEnhanced = RuCmEngineSelection.UseEnhanced(
-            info.BuildInformation.EngineVersion, infoAddr, responseInfoAddr,
-            Environment.GetEnvironmentVariable("RUCM_TRUSTED_SERVER"),
-            Environment.GetEnvironmentVariable("RUCM_ENGINE_MODE"), RuCmEngine.SupportsCurrentPlatform());
+        var channel = RuCmEngineSelection.SelectChannel(infoAddr, responseInfoAddr,
+            _cfg.GetCVar(CVars.RuCmEngineMode), RuCmEngine.SupportsCurrentPlatform());
 
-        var installation = await RunUpdateAsync(info.BuildInformation, cancel, useEnhanced);
+        var installation = await RunUpdateAsync(info.BuildInformation, cancel, channel);
 
         var connectAddress = GetConnectAddress(info, infoAddr);
 
@@ -427,9 +425,9 @@ public partial class Connector : ObservableObject
     }
 
     private async Task<ContentLaunchInfo> RunUpdateAsync(
-        ServerBuildInformation info, CancellationToken cancel, bool useEnhanced = false)
+        ServerBuildInformation info, CancellationToken cancel, string? ruCmChannel = null)
     {
-        var installation = await _updater.RunUpdateForLaunchAsync(info, cancel, useEnhanced);
+        var installation = await _updater.RunUpdateForLaunchAsync(info, cancel, ruCmChannel);
         if (installation == null)
         {
             throw new ConnectException(ConnectionStatus.UpdateError);
@@ -511,11 +509,11 @@ public partial class Connector : ObservableObject
         List<(string, string)> env,
         string? advertisedEngineVersion)
     {
-        var engineVersion = launchInfo.ModuleInfo.Single(x => x.Module == "Robust").Version;
-        var isRuCm = engineVersion == RuCmEngine.Version;
-        var pubKey = isRuCm ? LauncherPaths.PathRuCmPublicKey : LauncherPaths.PathPublicKey;
-        var binPath = _engineManager.GetEnginePath(engineVersion);
-        var sig = _engineManager.GetEngineSignature(engineVersion);
+        var enhanced = launchInfo.RuCmEngine;
+        var engineVersion = enhanced?.Manifest.BuildId ?? launchInfo.ModuleInfo.Single(x => x.Module == "Robust").Version;
+        var pubKey = enhanced != null ? LauncherPaths.PathRuCmPublicKey : LauncherPaths.PathPublicKey;
+        var binPath = enhanced?.Path ?? _engineManager.GetEnginePath(engineVersion);
+        var sig = enhanced?.Manifest.ArchiveSignature ?? _engineManager.GetEngineSignature(engineVersion);
 
         var startInfo = await GetLoaderStartInfo();
 
@@ -546,7 +544,7 @@ public partial class Connector : ObservableObject
             }
         }
 
-        if (isRuCm)
+        if (enhanced != null)
             startInfo.EnvironmentVariables.Remove("SS14_DISABLE_SIGNING");
         else if (_cfg.GetCVar(CVars.DisableSigning))
             EnvVar("SS14_DISABLE_SIGNING", "true");

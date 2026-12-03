@@ -30,6 +30,15 @@
                    Text="{loc:Loc tab-options-account-settings-desc}"
                    Margin="8" />
 
+        <StackPanel Orientation="Horizontal" Margin="4" Spacing="8">
+          <TextBlock VerticalAlignment="Center" Text="{loc:Loc tab-options-rucm-engine}" />
+          <ComboBox SelectedIndex="{Binding RuCmEngineMode, Mode=TwoWay}">
+            <ComboBoxItem Content="{loc:Loc tab-options-rucm-stable}" />
+            <ComboBoxItem Content="{loc:Loc tab-options-rucm-experimental}" />
+            <ComboBoxItem Content="{loc:Loc tab-options-rucm-standard}" />
+          </ComboBox>
+        </StackPanel>
+
         <CheckBox VerticalAlignment="Center" IsVisible="{Binding !DisableIncompatibleMacOS}"
                   Margin="4" IsChecked="{Binding CompatMode}" Content="{loc:Loc tab-options-compatibility-mode}" />
         <CheckBox VerticalAlignment="Center" IsVisible="{Binding DisableIncompatibleMacOS}"

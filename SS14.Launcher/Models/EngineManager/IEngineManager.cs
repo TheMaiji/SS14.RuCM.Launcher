@@ -25,8 +25,6 @@ public interface IEngineManager
         Helpers.DownloadProgressCallback? progress = null,
         CancellationToken cancel = default);
 
-    Task<EngineInstallationResult> DownloadEnhancedEngineIfNecessary(CancellationToken cancel);
-
     /// <returns>True if something new had to be installed.</returns>
     Task<bool> DownloadModuleIfNecessary(
         string moduleName,
@@ -46,7 +44,7 @@ public interface IEngineManager
 
         // Because engine modules are solely identified by *minimum* version,
         // we have to double-check that there isn't a newer version of the module available for the relevant engine.
-        var engineVersionObj = Version.Parse(engineVersion == RuCmEngine.Version ? RuCmEngine.CompatibilityVersion : engineVersion);
+        var engineVersionObj = Version.Parse(engineVersion);
         var selectedVersion = moduleData.Versions
             .Select(kv => new { Version = Version.Parse(kv.Key), kv.Key, kv.Value })
             .Where(kv => engineVersionObj >= kv.Version)

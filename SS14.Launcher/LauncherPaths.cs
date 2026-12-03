@@ -23,6 +23,7 @@ public static class LauncherPaths
     public static readonly string DirUserData = GetUserDataDir();
     public static readonly string DirLocalData = GetLocalUserDataDir();
     public static readonly string DirEngineInstallations = Path.Combine(DirUserData, EngineInstallationsDirName);
+    public static readonly string DirRuCmEngineState = Path.Combine(DirUserData, "rucm-engine-state");
     public static readonly string DirRuCmEngineInstallations = Path.Combine(DirUserData, "rucm-engines");
     public static readonly string DirModuleInstallations = Path.Combine(DirUserData, EngineModulesDirName);
     // Legacy server content directory. No longer used except to delete on launch.

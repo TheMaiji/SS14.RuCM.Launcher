@@ -568,3 +568,8 @@ main-window-intel-degrade-accept = Я понимаю и принял необх�
 main-window-rosetta-accept = Продолжить
 tab-options-clear-content-close-client = Сперва закройте запущенные клиенты
 button-done = Готово!
+
+tab-options-rucm-engine = Движок RuCM
+tab-options-rucm-stable = Стабильный
+tab-options-rucm-experimental = Экспериментальный
+tab-options-rucm-standard = Стандартный (официальный)

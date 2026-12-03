@@ -36,8 +36,6 @@ public sealed partial class EngineManagerDynamic : IEngineManager
 
     public string GetEnginePath(string engineVersion)
     {
-        if (engineVersion == RuCmEngine.Version)
-            return RuCmEngine.GetCachePath(LauncherPaths.DirRuCmEngineInstallations);
 
 #if DEVELOPMENT
         if (_cfg.GetCVar(CVars.EngineOverrideEnabled))
@@ -66,8 +64,6 @@ public sealed partial class EngineManagerDynamic : IEngineManager
 
     public string GetEngineSignature(string engineVersion)
     {
-        if (engineVersion == RuCmEngine.Version)
-            return RuCmEngine.Signature;
 
 #if DEVELOPMENT
         if (_cfg.GetCVar(CVars.EngineOverrideEnabled))
@@ -76,9 +72,6 @@ public sealed partial class EngineManagerDynamic : IEngineManager
 
         return _cfg.EngineInstallations.Lookup(engineVersion).Value.Signature;
     }
-
-    public Task<EngineInstallationResult> DownloadEnhancedEngineIfNecessary(CancellationToken cancel) =>
-        RuCmEngine.Install(_http, LauncherPaths.DirRuCmEngineInstallations, cancel);
 
     public async Task<EngineInstallationResult> DownloadEngineIfNecessary(
         string engineVersion,
