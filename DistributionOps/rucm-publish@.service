@@ -1,0 +1,28 @@
+[Unit]
+Description=RuCM isolated publication request
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=rucm-publish
+Group=rucm-publish
+ExecStart=/usr/bin/python3 -EsB /opt/rucm-release/ops/publisher.py --tool /opt/rucm-release/tool/RuCm.ManifestTool.dll --root /var/www/rucm-distribution/engine --history /var/lib/rucm-release/history --archive-public /etc/rucm-release/archive-public.pem --manifest-public /etc/rucm-release/manifest-public.pem --stable-approvals /var/lib/rucm-release/stable-approvals
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+WorkingDirectory=/opt/rucm-release
+RuntimeMaxSec=190
+TimeoutStopSec=5
+TasksMax=64
+UMask=0022
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadWritePaths=/var/www/rucm-distribution/engine/stable /var/www/rucm-distribution/engine/experimental /var/www/rucm-distribution/engine/packages /var/www/rucm-distribution/engine/.publish.lock /var/lib/rucm-release/history

@@ -2,6 +2,9 @@ using System;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
@@ -22,11 +25,24 @@ try
         case ["publish", var channel, var manifest, var archive, var archivePublic, var manifestPublic, var root]:
             await VerifyOrPublish(channel, manifest, archive, archivePublic, manifestPublic, root);
             break;
+        case ["verify-history", var channel, var manifest, var archive, var archivePublic, var manifestPublic]:
+            await VerifyOrPublish(channel, manifest, archive, archivePublic, manifestPublic, null, allowExpired: true);
+            break;
+        case ["inspect", var channel, var input, var manifestPublic]:
+            await Inspect(channel, input, manifestPublic);
+            break;
+        case ["publish-cdn", var channel, var manifest, var archive, var archivePublic, var manifestPublic,
+              var root, var history, var approvals]:
+            await VerifyOrPublish(channel, manifest, archive, archivePublic, manifestPublic, root, history, approvals);
+            break;
         default:
             Console.Error.WriteLine(
                 """
                 create <channel> <sequence> <build> <compatibility> <validDays> <archive.zip> <archive.sig> <archive-public.pem> <manifest-private.pem> <manifest-public.pem> <output.json>
                 verify <channel> <manifest.json> <archive.zip> <archive-public.pem> <manifest-public.pem>
+                verify-history <channel> <manifest.json> <archive.zip> <archive-public.pem> <manifest-public.pem>
+                inspect <channel> <manifest.json> <manifest-public.pem>
+                publish-cdn <channel> <manifest.json> <archive.zip> <archive-public.pem> <manifest-public.pem> <engine-root-directory> <private-history-directory> <stable-approvals-directory>
                 publish <channel> <manifest.json> <archive.zip> <archive-public.pem> <manifest-public.pem> <engine-root-directory>
                 """);
             return 2;
@@ -89,13 +105,13 @@ static async Task Create(string channel, string sequence, string build, string c
 }
 
 static async Task VerifyOrPublish(string channel, string input, string archivePath, string archivePublic,
-    string manifestPublic, string? root)
+    string manifestPublic, string? root, string? history = null, string? stableApprovals = null, bool allowExpired = false)
 {
     var key = ManifestFormat.ImportPublicKey(File.ReadAllBytes(manifestPublic));
     var archiveKey = ManifestFormat.ImportPublicKey(File.ReadAllBytes(archivePublic));
     ManifestFormat.RequireSeparateKeys(key, archiveKey);
     var container = await Read(input, ManifestFormat.MaxEnvelopeSize);
-    var (release, payload) = ManifestFormat.Verify(container, key, channel, DateTimeOffset.UtcNow);
+    var (release, payload) = ManifestFormat.Verify(container, key, channel, DateTimeOffset.UtcNow, allowExpired);
     var archive = await Read(archivePath, release.ArchiveSize);
     ManifestFormat.VerifyArchive(release, archive, archiveKey);
 
@@ -105,15 +121,29 @@ static async Task VerifyOrPublish(string channel, string input, string archivePa
         using var publishLock = new FileStream(Path.Combine(root, ".publish.lock"), FileMode.OpenOrCreate,
             FileAccess.ReadWrite, FileShare.None);
         var manifestPath = Path.Combine(root, channel, "manifest.json");
+        string? approvalPath = null;
+        if (history != null && channel == "stable")
+        {
+            approvalPath = Path.Combine(stableApprovals!,
+                Convert.ToHexStringLower(SHA256.HashData(container)) + ".approved");
+            RequireStableApproval(approvalPath);
+        }
+        byte[]? previousContainer = null;
+        long previousSequence = 0;
         if (File.Exists(manifestPath))
         {
+            previousContainer = await Read(manifestPath, ManifestFormat.MaxEnvelopeSize);
             var (previous, previousPayload) = ManifestFormat.Verify(
-                await Read(manifestPath, ManifestFormat.MaxEnvelopeSize), key, channel, DateTimeOffset.UtcNow,
+                previousContainer, key, channel, DateTimeOffset.UtcNow,
                 allowExpired: true);
             ManifestFormat.CheckSequence(release, payload, previous, previousPayload);
+            previousSequence = previous.Sequence;
             if (release.Sequence == previous.Sequence)
                 throw new InvalidDataException("Publication number must increase.");
         }
+
+        if (history != null && ((previousContainer == null && channel != "experimental") || release.Sequence != checked(previousSequence + 1)))
+            throw new InvalidDataException("CDN publication requires exactly the next sequence; only Experimental may be initialized.");
 
         var expectedUri = new Uri(ManifestFormat.Cdn, $"packages/{release.Sha256}.zip");
         if (ManifestFormat.ArchiveUri(release) != expectedUri)
@@ -125,7 +155,44 @@ static async Task VerifyOrPublish(string channel, string input, string archivePa
         else
             await AtomicFile.WriteAsync(target, archive, overwrite: false);
 
+        if (history != null)
+        {
+            using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
+            {
+                Timeout = TimeSpan.FromSeconds(60)
+            };
+            ManifestFormat.VerifyArchive(release, (await Download(http, expectedUri, release.ArchiveSize))!, archiveKey);
+
+            if (previousContainer != null)
+            {
+                var historyPath = Path.Combine(history, channel,
+                    previousSequence.ToString(CultureInfo.InvariantCulture) + ".json");
+                if (new FileInfo(historyPath).LinkTarget != null)
+                    throw new InvalidDataException("Release history cannot be a symbolic link.");
+                if (File.Exists(historyPath))
+                {
+                    var saved = await Read(historyPath, ManifestFormat.MaxEnvelopeSize);
+                    if (!saved.AsSpan().SequenceEqual(previousContainer))
+                        throw new InvalidDataException("Previous publication conflicts with release history.");
+                }
+                else
+                {
+                    await AtomicFile.WriteAsync(historyPath, previousContainer, overwrite: false);
+                }
+            }
+
+            var current = await Download(http, ManifestFormat.ManifestUri(channel), ManifestFormat.MaxEnvelopeSize,
+                allowMissing: previousContainer == null);
+            if (current != null)
+                ManifestFormat.Verify(current, key, channel, DateTimeOffset.UtcNow, allowExpired: true);
+            if ((current == null) != (previousContainer == null) ||
+                (current != null && !current.AsSpan().SequenceEqual(previousContainer)))
+                throw new InvalidDataException("HTTPS manifest differs from the locked origin manifest. Reconcile before publishing.");
+        }
+
         ManifestFormat.Verify(container, key, channel, DateTimeOffset.UtcNow);
+        if (approvalPath != null)
+            RequireStableApproval(approvalPath);
         await AtomicFile.WriteAsync(manifestPath, container, overwrite: true);
     }
 
@@ -136,4 +203,31 @@ static async Task<byte[]> Read(string path, int limit)
 {
     await using var stream = File.OpenRead(path);
     return await AtomicFile.ReadBoundedAsync(stream, limit, CancellationToken.None);
+}
+
+static async Task Inspect(string channel, string input, string manifestPublic)
+{
+    var key = ManifestFormat.ImportPublicKey(File.ReadAllBytes(manifestPublic));
+    var (manifest, _) = ManifestFormat.Verify(await Read(input, ManifestFormat.MaxEnvelopeSize),
+        key, channel, DateTimeOffset.UtcNow, allowExpired: true);
+    Console.WriteLine(System.Text.Encoding.UTF8.GetString(ManifestFormat.SerializePayload(manifest)));
+}
+
+static async Task<byte[]?> Download(HttpClient http, Uri uri, int limit, bool allowMissing = false)
+{
+    using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+    using var request = new HttpRequestMessage(HttpMethod.Get, uri);
+    request.Headers.CacheControl = new CacheControlHeaderValue { NoCache = true, NoStore = true };
+    using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+    if (allowMissing && response.StatusCode == HttpStatusCode.NotFound)
+        return null;
+    response.EnsureSuccessStatusCode();
+    await using var body = await response.Content.ReadAsStreamAsync(timeout.Token);
+    return await AtomicFile.ReadBoundedAsync(body, limit, timeout.Token);
+}
+static void RequireStableApproval(string path)
+{
+    var approval = new FileInfo(path);
+    if (!approval.Exists || (approval.Attributes & FileAttributes.ReparsePoint) != 0)
+        throw new InvalidDataException("Stable requires a separately authorized manifest SHA-256.");
 }
