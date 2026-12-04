@@ -44,6 +44,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RuCm.Distribution", "RuCm.D
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RuCm.ManifestTool", "RuCm.ManifestTool\RuCm.ManifestTool.csproj", "{1F5288E6-678D-47D3-A263-ACA58C8D2AF9}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RuCm.LauncherHost", "RuCm.LauncherHost\RuCm.LauncherHost.csproj", "{023297F0-AF7B-468A-96A2-05995D8F7DDB}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -141,6 +143,18 @@ Global
 		{1F5288E6-678D-47D3-A263-ACA58C8D2AF9}.Release|x64.Build.0 = Release|Any CPU
 		{1F5288E6-678D-47D3-A263-ACA58C8D2AF9}.Release|x86.ActiveCfg = Release|Any CPU
 		{1F5288E6-678D-47D3-A263-ACA58C8D2AF9}.Release|x86.Build.0 = Release|Any CPU
+		{023297F0-AF7B-468A-96A2-05995D8F7DDB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{023297F0-AF7B-468A-96A2-05995D8F7DDB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{023297F0-AF7B-468A-96A2-05995D8F7DDB}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{023297F0-AF7B-468A-96A2-05995D8F7DDB}.Debug|x64.Build.0 = Debug|Any CPU
+		{023297F0-AF7B-468A-96A2-05995D8F7DDB}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{023297F0-AF7B-468A-96A2-05995D8F7DDB}.Debug|x86.Build.0 = Debug|Any CPU
+		{023297F0-AF7B-468A-96A2-05995D8F7DDB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{023297F0-AF7B-468A-96A2-05995D8F7DDB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{023297F0-AF7B-468A-96A2-05995D8F7DDB}.Release|x64.ActiveCfg = Release|Any CPU
+		{023297F0-AF7B-468A-96A2-05995D8F7DDB}.Release|x64.Build.0 = Release|Any CPU
+		{023297F0-AF7B-468A-96A2-05995D8F7DDB}.Release|x86.ActiveCfg = Release|Any CPU
+		{023297F0-AF7B-468A-96A2-05995D8F7DDB}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{31D3CCC5-36F4-48C3-8885-E029A2026B57} = {12BB41B7-34BA-44EF-9ECA-434A276D83BD}

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Launcher.props" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <OutputType Condition="'$(Configuration)' == 'Release'">WinExe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Remove="Microsoft.NET.ILLink.Tasks" />
+    <InternalsVisibleTo Include="SS14.Launcher.Tests" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(SignalUpdatePolicy)' != ''">
+    <EmbeddedResource Include="$(SignalUpdatePolicy)" LogicalName="Signal.UpdatePolicy" />
+  </ItemGroup>
+</Project>

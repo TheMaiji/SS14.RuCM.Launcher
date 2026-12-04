@@ -16,4 +16,7 @@
     <ProjectReference Include="..\SS14.Launcher\SS14.Launcher.csproj"/>
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="../RuCm.LauncherHost/RuCm.LauncherHost.csproj" />
+  </ItemGroup>
 </Project>

@@ -160,6 +160,29 @@ public class App : Application
             viewModel.StartAuthOverrideCountdown();
         }
 
+        if (OperatingSystem.IsWindows() && Environment.GetEnvironmentVariable("RUCM_LAUNCH_HEALTH") is { } health)
+        {
+            // The host stages the health rendezvous next to, not inside, the version directory.
+            var install = Directory.GetParent(LauncherPaths.DirLauncherInstall)?.Parent?.FullName;
+            var staging = Path.GetDirectoryName(health);
+            if (install != null && staging != null
+                && string.Equals(Path.GetDirectoryName(staging), install, StringComparison.OrdinalIgnoreCase)
+                && Path.GetFileName(staging).StartsWith("stage-", StringComparison.Ordinal)
+                && Path.GetFileName(health) == "healthy")
+            {
+                window.Opened += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    try
+                    {
+                        using var marker = new FileStream(health, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                    }
+                    catch (IOException) { }
+                    catch (UnauthorizedAccessException) { }
+                }, Avalonia.Threading.DispatcherPriority.Background);
+            }
+            Environment.SetEnvironmentVariable("RUCM_LAUNCH_HEALTH", null);
+        }
+
         window.Show();
     }
 
