@@ -12,7 +12,25 @@
     <mainWindowTabs:HomePageViewModel />
   </Design.DataContext>
 
-  <DockPanel>
+  <DockPanel Background="#0C100E">
+    <Grid DockPanel.Dock="Top" Height="236" Margin="8,0,8,12">
+      <Grid.Background>
+        <LinearGradientBrush StartPoint="0%,100%" EndPoint="100%,0%">
+          <GradientStop Color="#0C100E" Offset="0" />
+          <GradientStop Color="#24382D" Offset="0.62" />
+          <GradientStop Color="#48584A" Offset="1" />
+        </LinearGradientBrush>
+      </Grid.Background>
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+        <TextBlock Text="RuCM" FontSize="64" FontWeight="Bold" Foreground="#E3E6DB"
+                   HorizontalAlignment="Center" />
+        <TextBlock Text="RUSSIAN MARINE CORPS" Foreground="#BAC4B7" HorizontalAlignment="Center" />
+        <Button Content="{loc:Loc signal-play-rucm}" Command="{Binding ConnectRuCmPressed}" Foreground="#EFB35C"
+                HorizontalAlignment="Stretch" Margin="0,8,0,0" />
+        <Button Content="{loc:Loc tab-home-go-to-servers-tab}"
+                Command="{Binding MainWindowViewModel.SelectTabServers}" HorizontalAlignment="Stretch" />
+      </StackPanel>
+    </Grid>
     <!-- Header controls -->
     <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="4, 0, 4, 2">
       <TextBlock DockPanel.Dock="Left" Text="{loc:Loc tab-home-favorite-servers}" Classes="NanoHeadingMedium" />

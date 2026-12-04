@@ -35,10 +35,11 @@ public class OptionsTabViewModel : MainWindowTabViewModel
         get => Cfg.GetCVar(CVars.RuCmEngineMode);
         set
         {
-            if (value is < RuCmEngineSelection.Stable or > RuCmEngineSelection.Standard)
+            if (value is < RuCmEngineSelection.Stable or > RuCmEngineSelection.Standard || value == RuCmEngineMode)
                 return;
 
             Cfg.SetCVar(CVars.RuCmEngineMode, value);
+            OnPropertyChanged(nameof(RuCmEngineMode));
             Cfg.CommitConfig();
         }
     }

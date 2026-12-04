@@ -115,6 +115,9 @@ public partial class HomePageViewModel : MainWindowTabViewModel
         return window != null;
     }
 
+    public void ConnectRuCmPressed() =>
+        ConnectingViewModel.StartConnect(MainWindowViewModel, ConfigConstants.RuCmTrustedServer);
+
     public void RefreshPressed()
     {
         if (!RefreshEnabled)

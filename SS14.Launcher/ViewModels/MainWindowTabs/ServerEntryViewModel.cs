@@ -6,6 +6,7 @@ using Microsoft.Toolkit.Mvvm.Input;
 using Microsoft.Toolkit.Mvvm.Messaging;
 using SS14.Launcher.Localization;
 using SS14.Launcher.Models.Data;
+using SS14.Launcher.Models.EngineManager;
 using SS14.Launcher.Models.ServerStatus;
 using static SS14.Launcher.Utility.HubUtility;
 
@@ -69,6 +70,11 @@ public sealed class ServerEntryViewModel : ObservableRecipient, IRecipient<Favor
         ConnectingViewModel.StartConnect(_windowVm, Address);
     }
 
+    public string ServerAddress => Address;
+    public bool IsRuCm => RuCmEngineSelection.IsTrustedServer(Address);
+    public bool ShowEngineMode => IsRuCm && RuCmEngine.SupportsCurrentPlatform();
+    public OptionsTabViewModel Options => _windowVm.OptionsTab;
+
     public FavoriteServer? Favorite { get; }
 
     public bool IsExpanded
@@ -83,7 +89,7 @@ public sealed class ServerEntryViewModel : ObservableRecipient, IRecipient<Favor
 
     public string Name => Favorite?.Name ?? _cacheData.Name ?? _fallbackName;
 
-    private string FavoriteButtonText => IsFavorite
+    public string FavoriteButtonText => IsFavorite
         ? _loc.GetString("server-entry-remove-favorite")
         : _loc.GetString("server-entry-add-favorite");
 
@@ -256,6 +262,7 @@ public sealed class ServerEntryViewModel : ObservableRecipient, IRecipient<Favor
 
             case nameof(IServerStatusData.Status):
                 OnPropertyChanged(nameof(IsOnline));
+                OnPropertyChanged(nameof(ServerStatusString));
                 OnPropertyChanged(nameof(ServerStatusString));
                 OnPropertyChanged(nameof(PlayerCountString));
                 OnPropertyChanged(nameof(Description));

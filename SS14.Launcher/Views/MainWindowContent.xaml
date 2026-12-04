@@ -1,4 +1,4 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -17,7 +17,7 @@
       <!-- Header -->
       <Panel DockPanel.Dock="Top">
         <Panel.Background>
-          <SolidColorBrush Color="#212126" />
+          <SolidColorBrush Color="#101611" />
         </Panel.Background>
 
         <DockPanel Name="HeaderPanel" Classes="MainWindowHeader">
@@ -52,7 +52,7 @@
       <Panel DockPanel.Dock="Top" Classes="GoldLineHorizontal" />
       <Grid>
         <!-- Main tabbed layout when logged in -->
-        <TabControl IsVisible="{Binding LoggedIn}" ItemsSource="{Binding Tabs}" TabStripPlacement="Bottom"
+        <TabControl IsVisible="{Binding LoggedIn}" ItemsSource="{Binding Tabs}" TabStripPlacement="Top"
                     SelectedIndex="{Binding SelectedIndex,Mode=TwoWay}" Margin="0 4 0 0">
           <TabControl.ItemTemplate>
             <DataTemplate DataType="mainWindowTabs:MainWindowTabViewModel">

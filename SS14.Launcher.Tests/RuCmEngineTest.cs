@@ -21,6 +21,18 @@ public sealed class RuCmEngineTest
 {
     private static readonly Uri Info = new("https://play.rumc.dev/info");
 
+    [TestCase("ss14s://play.rumc.dev", true)]
+    [TestCase("ss14s://play.rumc.dev:443/", true)]
+    [TestCase("ss14://play.rumc.dev", false)]
+    [TestCase("ss14s://play.rumc.dev:8443", false)]
+    [TestCase("ss14s://play.rumc.dev.invalid", false)]
+    [TestCase("ss14s://play.rumc.dev/other", false)]
+    [TestCase("ss14s:play.rumc.dev", false)]
+    public void ShowsEngineSelectionOnlyForTrustedServer(string address, bool trusted)
+    {
+        Assert.That(RuCmEngineSelection.IsTrustedServer(address), Is.EqualTo(trusted));
+    }
+
     [TestCase(0, true, "stable")]
     [TestCase(1, true, "experimental")]
     [TestCase(2, true, null)]

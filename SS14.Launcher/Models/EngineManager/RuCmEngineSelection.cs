@@ -22,6 +22,11 @@ internal static class RuCmEngineSelection
         };
     }
 
+    public static bool IsTrustedServer(string address) =>
+        UriHelper.TryParseSs14Uri(address, out var uri)
+        && uri.Scheme == UriHelper.SchemeSs14s
+        && SameEndpoint(UriHelper.GetServerInfoAddress(uri));
+
     private static bool SameEndpoint(Uri? actual) =>
         actual != null && actual.UserInfo.Length == 0 && actual.Fragment.Length == 0 && actual.Equals(TrustedInfo);
 }

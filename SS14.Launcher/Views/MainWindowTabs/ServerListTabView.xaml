@@ -7,13 +7,13 @@
              xmlns:loc="clr-namespace:SS14.Launcher.Localization"
              xmlns:views="clr-namespace:SS14.Launcher.Views"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:Class="SS14.Launcher.Views.MainWindowTabs.ServerListTabView">
+             x:Class="SS14.Launcher.Views.MainWindowTabs.ServerListTabView" x:CompileBindings="False">
   <Design.DataContext>
     <mainWindowTabs:ServerListTabViewModel />
   </Design.DataContext>
 
   <UserControl.Styles>
-    <Style Selector=":is(mainWindowTabsViews|ServerList).filtersClosed">
+    <Style Selector="Grid.filtersClosed">
       <Setter Property="Grid.RowSpan" Value="3"></Setter>
     </Style>
   </UserControl.Styles>
@@ -27,6 +27,11 @@
       </Button>
       <ToggleButton DockPanel.Dock="Right" IsChecked="{Binding FiltersVisible}" Classes="OpenRight"
                     Content="{Binding Filters.FiltersText}" />
+      <ComboBox DockPanel.Dock="Right" SelectedIndex="{Binding SortIndex, Mode=TwoWay}"
+                AutomationProperties.Name="{loc:Loc signal-sort-servers}" Margin="0,0,8,0">
+        <ComboBoxItem Content="{loc:Loc signal-sort-players}" />
+        <ComboBoxItem Content="{loc:Loc signal-sort-name}" />
+      </ComboBox>
       <TextBox DockPanel.Dock="Right" Text="{Binding SearchString, Mode=TwoWay}"
                Watermark="{loc:Loc tab-servers-search-watermark}"
                UseFloatingWatermark="False"
@@ -43,11 +48,52 @@
       </Grid.RowDefinitions>
 
       <!-- Main server list table -->
-      <mainWindowTabsViews:ServerList Grid.Row="0" DockPanel.Dock="Top" List="{Binding SearchedServers}"
-                                      ListText="{Binding ListText}"
-                                      SpinnerVisible="{Binding SpinnerVisible}"
-                                      ShowHeader="True"
-                                      Classes.filtersClosed="{Binding !FiltersVisible}" />
+      <Grid Grid.Row="0" ColumnDefinitions="1.7*,16,*" Classes.filtersClosed="{Binding !FiltersVisible}">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="{Binding ListText}" TextWrapping="Wrap" Foreground="#BAC4B7" />
+          <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" IsVisible="{Binding SpinnerVisible}" />
+          <ListBox ItemsSource="{Binding SearchedServers}" SelectedItem="{Binding SelectedServer, Mode=TwoWay}"
+                   Background="#101611" AutomationProperties.Name="{loc:Loc tab-servers-title}">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="mainWindowTabs:ServerEntryViewModel">
+                <Grid ColumnDefinitions="*,Auto" MinHeight="44" Margin="8,0">
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"
+                               Foreground="#E3E6DB" ToolTip.Tip="{Binding Name}" />
+                    <TextBlock Text="RuCM" Foreground="#EFB35C" FontSize="11" IsVisible="{Binding IsRuCm}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" Text="{Binding PlayerCountString}" IsVisible="{Binding HaveData}"
+                             VerticalAlignment="Center" Margin="12,0,0,0" Foreground="#BAC4B7" />
+                  <TextBlock Grid.Column="1" Text="{Binding ServerStatusString}" IsVisible="{Binding !HaveData}"
+                             VerticalAlignment="Center" Margin="12,0,0,0" Foreground="#BAC4B7" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+        <Border Grid.Column="2" BorderBrush="#39433A" BorderThickness="1" Background="#141C16"
+                IsVisible="{Binding SelectedServer, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <ScrollViewer>
+            <StackPanel DataContext="{Binding SelectedServer}" Margin="16" Spacing="9">
+              <TextBlock Text="RuCM" IsVisible="{Binding IsRuCm}" Foreground="#EFB35C" />
+              <TextBlock Text="{Binding Name}" FontSize="23" TextWrapping="Wrap" Foreground="#E3E6DB" />
+              <TextBlock Text="{Binding ServerAddress}" TextWrapping="Wrap" Foreground="#BAC4B7" />
+              <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Foreground="#BAC4B7" />
+              <StackPanel Spacing="4" IsVisible="{Binding ShowEngineMode}">
+                <TextBlock Text="{loc:Loc tab-options-rucm-engine}" Foreground="#BAC4B7" />
+                <ComboBox SelectedIndex="{Binding Options.RuCmEngineMode, Mode=TwoWay}"
+                          AutomationProperties.Name="{loc:Loc tab-options-rucm-engine}">
+                  <ComboBoxItem Content="Stable" />
+                  <ComboBoxItem Content="Experimental" />
+                  <ComboBoxItem Content="Standard" />
+                </ComboBox>
+              </StackPanel>
+              <Button Content="{loc:Loc server-entry-connect}" Command="{Binding ConnectCommand}" Foreground="#EFB35C" />
+              <Button Content="{Binding FavoriteButtonText}" Command="{Binding FavoriteButtonCommand}" />
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
+      </Grid>
 
       <GridSplitter Grid.Row="1" BorderThickness="0"
                     HorizontalAlignment="Stretch"

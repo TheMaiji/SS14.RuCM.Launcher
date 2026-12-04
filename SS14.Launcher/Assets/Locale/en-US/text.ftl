@@ -155,7 +155,7 @@ login-confirmation-busy = Logging in…
 
 ## Strings for the general main window layout of the launcher
 
-main-window-title = Space Station 14 Launcher
+main-window-title = RuCM SIGNAL
 main-window-header-link-discord = Discord
 main-window-header-link-website = Website
 main-window-out-of-date = Launcher out of date
@@ -394,3 +394,8 @@ tab-options-rucm-engine = RuCM engine
 tab-options-rucm-stable = Stable
 tab-options-rucm-experimental = Experimental
 tab-options-rucm-standard = Standard (official)
+
+signal-play-rucm = Play RuCM
+signal-sort-servers = Sort servers
+signal-sort-players = By player count
+signal-sort-name = By name

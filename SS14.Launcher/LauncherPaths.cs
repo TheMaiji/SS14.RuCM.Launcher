@@ -9,7 +9,7 @@ namespace SS14.Launcher;
 /// </summary>
 public static class LauncherPaths
 {
-    public static readonly string AppDataPath = Path.Combine("RuCM", "launcher");
+    public static readonly string AppDataPath = Path.Combine("RuCM", ConfigConstants.UseSignalTestProfile ? "signal-test" : "launcher");
     public static readonly string EngineInstallationsDirName = "engines";
     public static readonly string EngineModulesDirName = "modules";
     public static readonly string ServerContentDirName = "server content";

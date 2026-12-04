@@ -6,6 +6,13 @@ namespace SS14.Launcher;
 
 public static class ConfigConstants
 {
+    internal static readonly bool UseSignalTestProfile =
+#if DEBUG
+        Environment.GetEnvironmentVariable("RUCM_SIGNAL_TEST_PROFILE") == "1";
+#else
+        false;
+#endif
+
     public const string RuCmTrustedServer = "ss14s://play.rumc.dev";
     public static readonly bool DoVersionCheck = true;
 

@@ -47,6 +47,8 @@ public class LauncherMessaging
         }
 
         var actualPipeName = ConfigConstants.LauncherCommandsNamedPipeName;
+        if (ConfigConstants.UseSignalTestProfile)
+            actualPipeName += ".SignalTest";
 
         // NOTE: On Unix, NamedPipeStream allows passing full rooted file paths.
         if (OperatingSystem.IsLinux() && Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR") is { } runtimeDir && !string.IsNullOrEmpty(runtimeDir))

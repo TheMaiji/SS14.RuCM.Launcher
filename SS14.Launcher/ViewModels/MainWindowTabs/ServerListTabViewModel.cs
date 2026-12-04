@@ -6,6 +6,7 @@ using Avalonia.Threading;
 using Microsoft.Toolkit.Mvvm.ComponentModel;
 using Splat;
 using SS14.Launcher.Localization;
+using SS14.Launcher.Models.Data;
 using SS14.Launcher.Models.ServerStatus;
 using SS14.Launcher.Utility;
 
@@ -71,6 +72,46 @@ public partial class ServerListTabViewModel : MainWindowTabViewModel
                         return _loc.GetString("tab-servers-list-status-none");
 
                     return "";
+            }
+        }
+    }
+
+    public int SortIndex
+    {
+        get => Math.Clamp(_windowVm.Cfg.GetCVar(CVars.SignalServerSort), 0, 1);
+        set
+        {
+            if (value is < 0 or > 1 || SortIndex == value)
+                return;
+
+            _windowVm.Cfg.SetCVar(CVars.SignalServerSort, value);
+            _windowVm.Cfg.CommitConfig();
+            OnPropertyChanged();
+            UpdateSearchedList();
+        }
+    }
+
+    private ServerEntryViewModel? _selectedServer;
+
+    public ServerEntryViewModel? SelectedServer
+    {
+        get => _selectedServer;
+        set
+        {
+            if (ReferenceEquals(_selectedServer, value))
+                return;
+
+            if (_selectedServer is { } previous)
+            {
+                previous.IsExpanded = false;
+                previous.IsActive = false;
+            }
+
+            SetProperty(ref _selectedServer, value);
+            if (value is { } selected)
+            {
+                selected.IsActive = true;
+                selected.IsExpanded = true;
             }
         }
     }
@@ -153,7 +194,7 @@ public partial class ServerListTabViewModel : MainWindowTabViewModel
 
         Filters.ApplyFilters(sortList);
 
-        sortList.Sort(ServerSortComparer.Instance);
+
 
         var searchedServers = new List<ServerEntryViewModel>(sortList.Count);
         foreach (var server in sortList)
@@ -167,7 +208,17 @@ public partial class ServerListTabViewModel : MainWindowTabViewModel
             searchedServers.Add(vm);
         }
 
-        SearchedServers.SetItems(searchedServers);
+        var previous = SelectedServer;
+        var prioritized = searchedServers.OrderByDescending(server => server.IsRuCm);
+        var ordered = SortIndex == 0
+            ? prioritized.ThenByDescending(server => server.CacheData.PlayerCount)
+            : prioritized;
+        SearchedServers.SetItems(ordered
+            .ThenBy(server => server.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(server => server.ServerAddress, StringComparer.Ordinal));
+        SelectedServer = previous != null && searchedServers.Contains(previous)
+            ? previous
+            : SearchedServers.FirstOrDefault();
 
         OnPropertyChanged(nameof(ListText));
     }
@@ -179,26 +230,5 @@ public partial class ServerListTabViewModel : MainWindowTabViewModel
 
         return data.Name != null &&
                data.Name.Contains(SearchString, StringComparison.CurrentCultureIgnoreCase);
-    }
-
-    private sealed class ServerSortComparer : NotNullComparer<ServerStatusData>
-    {
-        public static readonly ServerSortComparer Instance = new();
-
-        public override int Compare(ServerStatusData x, ServerStatusData y)
-        {
-            // Sort by player count descending.
-            var res = x.PlayerCount.CompareTo(y.PlayerCount);
-            if (res != 0)
-                return -res;
-
-            // Sort by name.
-            res = string.Compare(x.Name, y.Name, StringComparison.CurrentCultureIgnoreCase);
-            if (res != 0)
-                return res;
-
-            // Sort by address.
-            return string.Compare(x.Address, y.Address, StringComparison.Ordinal);
-        }
     }
 }
