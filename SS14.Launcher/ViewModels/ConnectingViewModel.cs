@@ -4,6 +4,7 @@ using Avalonia.Platform.Storage;
 using Splat;
 using SS14.Launcher.Localization;
 using SS14.Launcher.Models;
+using SS14.Launcher.Models.Data;
 using SS14.Launcher.Utility;
 using static SS14.Launcher.Models.Connector.ConnectionStatus;
 
@@ -19,7 +20,12 @@ public class ConnectingViewModel : ViewModelBase
 
     private readonly CancellationTokenSource _cancelSource = new CancellationTokenSource();
 
-    private string? _reasonSuffix;
+    private readonly string? _givenReason;
+    private readonly string _reasonSuffix;
+    private string? _address;
+    private bool _historyRecorded;
+
+    public bool CanRetry => IsErrored && _address != null;
 
     public bool IsErrored
         => _connector.Status == ConnectionFailed ||
@@ -36,34 +42,17 @@ public class ConnectingViewModel : ViewModelBase
         _connector = connector;
         _windowVm = windowVm;
         _connectionType = connectionType;
+        _givenReason = givenReason;
         _reasonSuffix = (givenReason != null) ? ("\n" + givenReason) : "";
 
-        _updater.PropertyChanged += (_, e) =>
-        {
-            switch (e.PropertyName)
-            {
-                case nameof(_updater.Progress):
-                    OnPropertyChanged(nameof(Progress));
-                    OnPropertyChanged(nameof(ProgressIndeterminate));
-                    OnPropertyChanged(nameof(ProgressText));
-                    break;
-
-                case nameof(_updater.Speed):
-                    OnPropertyChanged(nameof(SpeedText));
-                    OnPropertyChanged(nameof(SpeedIndeterminate));
-                    break;
-
-                case nameof(_updater.Status):
-                    OnPropertyChanged(nameof(StatusText));
-                    break;
-            }
-        };
-
+        _updater.PropertyChanged += OnUpdaterChanged;
         _connector.PropertyChanged += (_, e) =>
         {
             switch (e.PropertyName)
             {
                 case nameof(_connector.Status):
+                    RecordConnectionOutcome();
+                    OnPropertyChanged(nameof(CanRetry));
                     OnPropertyChanged(nameof(ProgressIndeterminate));
                     OnPropertyChanged(nameof(StatusText));
                     OnPropertyChanged(nameof(ProgressBarVisible));
@@ -87,6 +76,48 @@ public class ConnectingViewModel : ViewModelBase
                     break;
             }
         };
+    }
+
+    private void OnUpdaterChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(_updater.Progress):
+                OnPropertyChanged(nameof(Progress));
+                OnPropertyChanged(nameof(ProgressIndeterminate));
+                OnPropertyChanged(nameof(ProgressText));
+                break;
+
+            case nameof(_updater.Speed):
+                OnPropertyChanged(nameof(SpeedText));
+                OnPropertyChanged(nameof(SpeedIndeterminate));
+                break;
+
+            case nameof(_updater.Status):
+                OnPropertyChanged(nameof(StatusText));
+                break;
+        }
+    }
+
+    private void RecordConnectionOutcome()
+    {
+        var outcome = _connector.Status switch
+        {
+            ClientRunning => "signal-history-launched",
+            ConnectionFailed => "signal-history-connection-failed",
+            UpdateError => "signal-history-update-failed",
+            ClientExited when _connector.ClientExitedBadly => "signal-history-launch-failed",
+            Cancelled => "signal-history-cancelled",
+            _ => null
+        };
+        if (_historyRecorded || _address == null || outcome == null)
+            return;
+
+        _historyRecorded = true;
+        var cfg = _windowVm.Cfg;
+        var history = cfg.GetCVar(CVars.SignalConnectionHistory);
+        cfg.SetCVar(CVars.SignalConnectionHistory, ConnectionHistory.Append(history, _address, outcome, DateTimeOffset.UtcNow));
+        cfg.CommitConfig();
     }
 
     public float Progress
@@ -223,12 +254,22 @@ public class ConnectingViewModel : ViewModelBase
 
     private void Start(string address)
     {
+        _address = address;
         _connector.Connect(address, _cancelSource.Token);
     }
 
     private void StartContentBundle(IStorageFile file)
     {
         _connector.LaunchContentBundle(file, _cancelSource.Token);
+    }
+
+    public void Retry()
+    {
+        if (!IsErrored || _address is not { } address || _windowVm.ConnectingVM != this)
+            return;
+
+        CloseOverlay();
+        StartConnect(_windowVm, address, _givenReason);
     }
 
     public void ErrorDismissed()
@@ -238,7 +279,9 @@ public class ConnectingViewModel : ViewModelBase
 
     private void CloseOverlay()
     {
-        _windowVm.ConnectingVM = null;
+        _updater.PropertyChanged -= OnUpdaterChanged;
+        if (_windowVm.ConnectingVM == this)
+            _windowVm.ConnectingVM = null;
     }
 
     public void Cancel()

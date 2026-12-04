@@ -15,6 +15,7 @@ namespace SS14.Launcher.Models.Data;
 [UsedImplicitly]
 public static class CVars
 {
+    public static readonly CVarDef<string> SignalConnectionHistory = CVarDef.Create("SignalConnectionHistory", "");
     public static readonly CVarDef<int> SignalServerSort = CVarDef.Create("SignalServerSort", 0);
     public static readonly CVarDef<int> RuCmEngineMode = CVarDef.Create("RuCmEngineMode", 0);
 

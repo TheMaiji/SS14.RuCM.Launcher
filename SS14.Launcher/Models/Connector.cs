@@ -101,8 +101,9 @@ public partial class Connector : ObservableObject
         // Run update.
         Status = ConnectionStatus.Updating;
 
-        // Must have been set when retrieving build info (inferred to be automatic zipping).
-        Debug.Assert(info.BuildInformation != null, "info.BuildInformation != null");
+        // Server metadata is validated before an update starts.
+        if (info.BuildInformation == null || info.AuthInformation == null)
+            throw new ConnectException(ConnectionStatus.ConnectionFailed);
 
         var channel = RuCmEngineSelection.SelectChannel(infoAddr, responseInfoAddr,
             _cfg.GetCVar(CVars.RuCmEngineMode), RuCmEngine.SupportsCurrentPlatform());
@@ -455,7 +456,7 @@ public partial class Connector : ObservableObject
     {
         if (!UriHelper.TryParseSs14Uri(address, out var parsedAddress))
         {
-            Log.Error("Invalid URI in GetServerInfoAsync: {Uri}", address);
+            Log.Error("Invalid server address supplied for connection.");
             throw new ConnectException(ConnectionStatus.ConnectionFailed);
         }
 
@@ -484,6 +485,10 @@ public partial class Connector : ObservableObject
                 }
             }
             return (info, parsedAddress, infoAddr, response.RequestMessage?.RequestUri);
+        }
+        catch (OperationCanceledException e) when (!cancel.IsCancellationRequested)
+        {
+            throw new ConnectException(ConnectionStatus.ConnectionFailed, e);
         }
         catch (Exception e) when (e is JsonException or HttpRequestException or InvalidDataException)
         {

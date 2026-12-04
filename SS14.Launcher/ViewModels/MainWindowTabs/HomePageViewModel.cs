@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using Avalonia.Controls;
@@ -61,7 +62,13 @@ public partial class HomePageViewModel : MainWindowTabViewModel
             });
 
         Favorites = favorites;
+        _cfg.GetCVarEntry(CVars.SignalConnectionHistory).PropertyChanged += (_, _) =>
+            OnPropertyChanged(nameof(RecentConnections));
     }
+
+    public IEnumerable<string> RecentConnections =>
+        ConnectionHistory.Read(_cfg.GetCVar(CVars.SignalConnectionHistory)).Select(entry =>
+            $"{entry.Time.ToLocalTime():g}  ·  {entry.Endpoint}  ·  {LocalizationManager.Instance.GetString(entry.Outcome)}");
 
     public ReadOnlyObservableCollection<ServerEntryViewModel> Favorites { get; }
 
@@ -111,7 +118,7 @@ public partial class HomePageViewModel : MainWindowTabViewModel
 
     private bool TryGetWindow([NotNullWhen(true)] out Window? window)
     {
-        window = Control?.GetVisualRoot() as Window;
+        window = MainWindowViewModel.Control ?? Control?.GetVisualRoot() as Window;
         return window != null;
     }
 

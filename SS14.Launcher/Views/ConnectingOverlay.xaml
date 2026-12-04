@@ -22,8 +22,11 @@
                      MinWidth="300" />
 
         <Panel DockPanel.Dock="Bottom">
-          <Button Content="Ok" IsVisible="{Binding IsErrored}" HorizontalAlignment="Center"
-                  Command="{Binding ErrorDismissed}" MinWidth="75" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center"
+                      IsVisible="{Binding IsErrored}">
+            <Button Content="{loc:Loc signal-retry}" Command="{Binding Retry}" IsVisible="{Binding CanRetry}" />
+            <Button Content="{loc:Loc signal-dismiss}" Command="{Binding ErrorDismissed}" />
+          </StackPanel>
 
           <DockPanel LastChildFill="False">
             <Button DockPanel.Dock="Left"
