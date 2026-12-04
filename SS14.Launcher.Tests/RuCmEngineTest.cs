@@ -33,6 +33,18 @@ public sealed class RuCmEngineTest
         Assert.That(RuCmEngineSelection.IsTrustedServer(address), Is.EqualTo(trusted));
     }
 
+    [TestCase("ss14://91.214.70.21:1212/", "https://hub.spacestation14.com/", true)]
+    [TestCase("ss14://91.214.70.21:1212/", "https://hub.fallback.spacestation14.com/", true)]
+    [TestCase("ss14://91.214.70.21:1212/", "https://other.example/", false)]
+    [TestCase("ss14://91.214.70.21:1212/", null, false)]
+    [TestCase("ss14://91.214.70.21:1212/other", "https://hub.spacestation14.com/", false)]
+    public void MapsOnlyTheConfirmedOfficialHubListingToHttps(string address, string? hub, bool mapped)
+    {
+        var resolved = RuCmEngineSelection.ResolveHubAddress(address, hub);
+        Assert.That(resolved, Is.EqualTo(mapped ? ConfigConstants.RuCmTrustedServer : address));
+        Assert.That(RuCmEngineSelection.IsTrustedServer(address), Is.False);
+    }
+
     [TestCase(0, true, "stable")]
     [TestCase(1, true, "experimental")]
     [TestCase(2, true, null)]

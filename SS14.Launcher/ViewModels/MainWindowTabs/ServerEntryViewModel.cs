@@ -67,11 +67,11 @@ public sealed class ServerEntryViewModel : ObservableRecipient, IRecipient<Favor
 
     public void ConnectPressed()
     {
-        ConnectingViewModel.StartConnect(_windowVm, Address);
+        ConnectingViewModel.StartConnect(_windowVm, ServerAddress);
     }
 
-    public string ServerAddress => Address;
-    public bool IsRuCm => RuCmEngineSelection.IsTrustedServer(Address);
+    public string ServerAddress => RuCmEngineSelection.ResolveHubAddress(Address, _cacheData.HubAddress);
+    public bool IsRuCm => RuCmEngineSelection.IsTrustedServer(ServerAddress);
     public bool ShowEngineMode => IsRuCm && RuCmEngine.SupportsCurrentPlatform();
     public OptionsTabViewModel Options => _windowVm.OptionsTab;
 

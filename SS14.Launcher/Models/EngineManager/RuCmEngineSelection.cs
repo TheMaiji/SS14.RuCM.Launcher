@@ -22,6 +22,17 @@ internal static class RuCmEngineSelection
         };
     }
 
+    // The official hub advertises the server's HTTP registration address.
+    // Route that listing to the existing HTTPS endpoint before connecting.
+    internal static string ResolveHubAddress(string address, string? hubAddress)
+    {
+        const string registeredAddress = "ss14://91.214.70.21:1212/";
+        return address == registeredAddress
+            && hubAddress is "https://hub.spacestation14.com/" or "https://hub.fallback.spacestation14.com/"
+            ? ConfigConstants.RuCmTrustedServer
+            : address;
+    }
+
     public static bool IsTrustedServer(string address) =>
         UriHelper.TryParseSs14Uri(address, out var uri)
         && uri.Scheme == UriHelper.SchemeSs14s
