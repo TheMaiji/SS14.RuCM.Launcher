@@ -20,5 +20,7 @@ jobs:
           dotnet-version: '10.0.404'
       - name: Verify the Linux access boundary
         run: sudo /usr/bin/python3 -EsB DistributionOps/permissions_lab.py
+      - name: Validate systemd socket and service units
+        run: systemd-analyze verify DistributionOps/rucm-publish.socket DistributionOps/rucm-publish@.service
       - name: Verify publisher, TLS and alert integration
         run: python3 -B DistributionOps/integration_lab.py .

@@ -205,6 +205,10 @@ def exercise(work, root, history, ops, tool, ca, host):
     exp1 = fixture("experimental", 1, b)
     submit(exp1, "experimental")
     assert_current("experimental", 1, b)
+    preflight = (sys.executable, "-B", ops / "preflight.py", "--root", root,
+                 "--stable-sequence", "1", "--experimental-sequence")
+    run(*preflight, "1", env=env)
+    run(*preflight, "2", env=env, ok=False)
     promoted = work / "promoted"
     run(*release, "promote", "--output", promoted, "--dry-run", env=env)
     assert not promoted.exists()

@@ -95,6 +95,13 @@ id rucm-publish
 sudo install -d -o root -g root -m 0755 /var/lib/rucm-release /etc/ssh/rucm-authorized
 sudo install -d -o rucm-publish -g rucm-publish -m 0700 /var/lib/rucm-release/history
 sudo install -d -o root -g rucm-publish -m 0750 /var/lib/rucm-release/stable-approvals
+history=/var/lib/rucm-release/history
+unexpected=$(sudo find "$history" -xdev \( ! -type d ! -type f -o -type f -links +1 \) -print -quit)
+test -z "$unexpected"
+sudo find "$history" -xdev -type d -exec setfacl -b -k {} + \
+  -exec chown rucm-publish:rucm-publish {} + -exec chmod 0700 {} +
+sudo find "$history" -xdev -type f -exec setfacl -b {} + \
+  -exec chown rucm-publish:rucm-publish {} + -exec chmod 0600 {} +
 sudo chown root:root "$ENGINE"
 sudo chmod 0755 "$ENGINE"
 for entry in stable experimental packages; do
@@ -254,8 +261,8 @@ python3 -B DistributionOps/release.py publish experimental --bundle rucm3-experi
 sudo systemctl stop rucm-publish.socket
 sudo systemctl list-units 'rucm-publish@*.service'
 sudo sh -c 'cd "$1" && sha256sum -c SHA256SUMS' sh "$BACKUP"
-sudo rsync -aHAX --numeric-ids --ignore-existing "$BACKUP/engine/packages/"   /var/www/rucm-distribution/engine/packages/
-sudo rsync -aHAX --numeric-ids --ignore-existing "$BACKUP/history/"   /var/lib/rucm-release/history/
+sudo rsync -rt --omit-dir-times --ignore-existing "$BACKUP/engine/packages/"   /var/www/rucm-distribution/engine/packages/
+sudo rsync -rt --omit-dir-times --ignore-existing --chown=rucm-publish:rucm-publish "$BACKUP/history/"   /var/lib/rucm-release/history/
 ```
 
 Каталоги и файл блокировки должны сохранить владельца `rucm-publish`.
