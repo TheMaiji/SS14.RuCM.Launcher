@@ -12,13 +12,49 @@
     <vm:AccountDropDownViewModel />
   </Design.DataContext>
 
-  <v:DropDown HeaderContent="{Binding LoginText}" IsDropDownOpen="{Binding IsDropDownOpen, Mode=TwoWay}" Classes="OpenRight">
-    <Panel>
-      <v:AngleBox Fill="{DynamicResource ThemePopupBackgroundBrush}" SideStyle="OpenRight" />
+  <UserControl.Styles>
+    <StyleInclude Source="avares://SS14.Launcher/Theme/SignalHeader.xaml" />
+    <Style Selector="v|DropDown.signal-account">
+      <Setter Property="Focusable" Value="True" />
+      <Setter Property="MinHeight" Value="34" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="AccountFrame" Padding="10,5" Background="#1A241C"
+                  BorderBrush="#47554A" BorderThickness="1">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Path Data="M 7,1 A 2.5,2.5 0 1 1 7,6 A 2.5,2.5 0 1 1 7,1 M 2,12 V 11 Q 2,8 7,8 Q 12,8 12,11 V 12"
+                    Stroke="#AAB7A9" StrokeThickness="1" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Margin="7,0" Text="{TemplateBinding HeaderContent}"
+                         TextTrimming="CharacterEllipsis" FontSize="12" Foreground="#E3E6DB"
+                         VerticalAlignment="Center" />
+              <Path Grid.Column="2" Data="M 0,0 L 4,4 L 8,0" Stroke="#EFB35C"
+                    StrokeThickness="1" VerticalAlignment="Center" />
+              <Popup Grid.ColumnSpan="3" Name="PART_Popup" PlacementTarget="{TemplateBinding}"
+                     Placement="{TemplateBinding Placement}" IsLightDismissEnabled="True"
+                     MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}"
+                     IsOpen="{TemplateBinding IsDropDownOpen,Mode=TwoWay}">
+                <ContentPresenter Content="{TemplateBinding Content}" />
+              </Popup>
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="v|DropDown.signal-account:pointerover /template/ Border#AccountFrame,
+                     v|DropDown.signal-account:focus-visible /template/ Border#AccountFrame,
+                     v|DropDown.signal-account:pressed /template/ Border#AccountFrame">
+      <Setter Property="BorderBrush" Value="#EFB35C" />
+      <Setter Property="Background" Value="#24271A" />
+    </Style>
+  </UserControl.Styles>
+
+  <v:DropDown HeaderContent="{Binding LoginText}" IsDropDownOpen="{Binding IsDropDownOpen, Mode=TwoWay}"
+              AutomationProperties.Name="{Binding LoginText}" Classes="signal-account">
+    <Border Background="#141C16" BorderBrush="#47554A" BorderThickness="1" Padding="3">
       <StackPanel Orientation="Vertical">
         <StackPanel Orientation="Vertical" IsVisible="{Binding AccountControlsVisible}">
-          <Button Content="{Binding LogoutText}" Command="{Binding LogoutPressed}" Margin="4" />
-          <Button Content="{loc:Loc account-drop-down-add-account}" IsVisible="{Binding EnableMultiAccounts}" Command="{Binding AddAccountPressed}" Margin="4" />
+          <Button Classes="signal-header" Content="{Binding LogoutText}" Command="{Binding LogoutPressed}" Margin="4" />
+          <Button Classes="signal-header" Content="{loc:Loc account-drop-down-add-account}" IsVisible="{Binding EnableMultiAccounts}" Command="{Binding AddAccountPressed}" Margin="4" />
         </StackPanel>
 
         <StackPanel Orientation="Vertical" IsVisible="{Binding AccountSwitchVisible}">
@@ -27,7 +63,7 @@
           <ItemsControl Name="Items" ItemsSource="{Binding Accounts}">
             <ItemsControl.ItemTemplate>
               <DataTemplate DataType="vm:AvailableAccountViewModel">
-                <Button Content="{Binding StatusText}" Margin="4"
+                <Button Classes="signal-header" Content="{Binding StatusText}" Margin="4"
                         Command="{Binding #Items.DataContext.AccountButtonPressed}"
                         CommandParameter="{Binding Account}" />
               </DataTemplate>
@@ -35,6 +71,6 @@
           </ItemsControl>
         </StackPanel>
       </StackPanel>
-    </Panel>
+    </Border>
   </v:DropDown>
 </UserControl>

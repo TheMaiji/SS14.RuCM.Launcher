@@ -92,6 +92,18 @@ public sealed class DropDown : TemplatedControl
         base.OnPointerPressed(e);
     }
 
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (!e.Handled && IsFocused && e.Key is (Key.Enter or Key.Space or Key.Escape)
+            && (e.Key != Key.Escape || IsDropDownOpen))
+        {
+            IsDropDownOpen = e.Key != Key.Escape && !IsDropDownOpen;
+            e.Handled = true;
+        }
+
+        base.OnKeyDown(e);
+    }
+
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         _popup = e.NameScope.Get<Popup>("PART_Popup");

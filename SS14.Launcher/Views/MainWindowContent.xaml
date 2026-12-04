@@ -13,6 +13,7 @@
   </Design.DataContext>
 
   <UserControl.Styles>
+    <StyleInclude Source="avares://SS14.Launcher/Theme/SignalHeader.xaml" />
     <Style Selector="TabControl.signal-tabs /template/ Panel#PART_TabPanel">
       <Setter Property="Background" Value="#101611" />
     </Style>
@@ -62,29 +63,24 @@
           <!-- Logo -->
           <TextBlock DockPanel.Dock="Left" Text="SIGNAL  /  RuCM" VerticalAlignment="Center"
                      FontFamily="Consolas" FontWeight="Bold" Foreground="#E3E6DB" Margin="24,0" />
-          <!--<v:Logo DockPanel.Dock="Left" Height="60" HorizontalAlignment="Left" Margin="0, 8"></v:Logo>-->
-          <Grid DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center"
-                ColumnDefinitions="Auto, Auto" RowDefinitions="Auto, Auto" Margin="0, 0, 3, 0">
-            <!-- Discord link -->
-            <Button Grid.Row="0" Grid.Column="0" MinWidth="90"
-                    Command="{Binding OnDiscordButtonPressed}" Classes="OpenBoth"
-                    Margin="0, 6, 2, 2">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right"
+                      VerticalAlignment="Center" Spacing="6" Margin="8,6,16,6">
+            <Button Classes="signal-header" Command="{Binding OnDiscordButtonPressed}">
               <v:IconLabel Icon="{DynamicResource InfoIcon-discord}"
                            Content="{loc:Loc main-window-header-link-discord}" />
             </Button>
-
-            <!-- Website link -->
-            <Button Grid.Row="0" Grid.Column="1" MinWidth="90"
-                    Command="{Binding OnWebsiteButtonPressed}" Classes="OpenLeft"
-                    Margin="0, 6, 0, 2">
-              <v:IconLabel Icon="{DynamicResource InfoIcon-web}" Content="{loc:Loc main-window-header-link-website}" />
+            <Button Classes="signal-header" Command="{Binding OnWebsiteButtonPressed}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <v:IconLabel Icon="{DynamicResource InfoIcon-web}"
+                             Content="{loc:Loc main-window-header-link-website}" />
+                <Path Data="M 1,7 L 7,1 M 3,1 H 7 V 5" Stroke="#AAB7A9"
+                      StrokeThickness="1" VerticalAlignment="Center" />
+              </StackPanel>
             </Button>
-
-            <!-- Account drop down -->
-            <v:AccountDropDown Grid.ColumnSpan="2" Grid.Row="1"
+            <v:AccountDropDown Width="154" Margin="5,0,0,0"
                                IsEnabled="{Binding $parent.DataContext.AccountDropDownVisible}"
                                DataContext="{Binding AccountDropDown}" />
-          </Grid>
+          </StackPanel>
         </DockPanel>
       </Panel>
       <Panel DockPanel.Dock="Top" Background="#39433A" Height="1" />

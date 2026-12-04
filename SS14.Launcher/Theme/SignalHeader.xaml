@@ -1,0 +1,27 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="Button.signal-header">
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="Padding" Value="10,5" />
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="#D3DACF" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                          ContentTemplate="{TemplateBinding ContentTemplate}" Padding="{TemplateBinding Padding}"
+                          Background="#131A15" BorderBrush="#39463C" BorderThickness="1"
+                          Foreground="{TemplateBinding Foreground}" VerticalContentAlignment="Center" />
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.signal-header:pointerover /template/ ContentPresenter,
+                   Button.signal-header:focus-visible /template/ ContentPresenter">
+    <Setter Property="BorderBrush" Value="#EFB35C" />
+    <Setter Property="Background" Value="#24271A" />
+    <Setter Property="Foreground" Value="#EFB35C" />
+  </Style>
+  <Style Selector="Button.signal-header:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="#3C3321" />
+  </Style>
+</Styles>
