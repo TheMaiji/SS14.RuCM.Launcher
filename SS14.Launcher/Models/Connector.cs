@@ -97,18 +97,27 @@ public partial class Connector : ObservableObject
 
         var (info, parsedAddr, infoAddr, responseInfoAddr) = await GetServerInfoAsync(address, cancel);
 
-        await HandlePrivacyPolicyAsync(info, cancel);
-
-        // Run update.
-        Status = ConnectionStatus.Updating;
-
-        // Server metadata is validated before an update starts.
         if (info.BuildInformation == null || info.AuthInformation == null)
             throw new ConnectException(ConnectionStatus.ConnectionFailed);
 
-        var channel = RuCmEngineSelection.SelectChannel(infoAddr, responseInfoAddr,
-            _cfg.GetCVar(CVars.RuCmEngineMode), RuCmEngine.SupportsCurrentPlatform());
+        Status = ConnectionStatus.CheckingSession;
+        if (info.AuthInformation.Mode == AuthMode.Required && _loginManager.ActiveAccount == null)
+            throw new ConnectException(ConnectionStatus.AuthenticationRequired);
 
+        await HandlePrivacyPolicyAsync(info, cancel);
+
+        Status = ConnectionStatus.CheckingCompatibility;
+        if (string.IsNullOrWhiteSpace(info.BuildInformation.EngineVersion))
+            throw new ConnectException(ConnectionStatus.ConnectionFailed);
+
+        var mode = _cfg.GetCVar(CVars.RuCmEngineMode);
+        var supported = RuCmEngine.SupportsCurrentPlatform();
+        var channel = RuCmEngineSelection.SelectChannel(infoAddr, responseInfoAddr, mode, supported);
+        if (channel == null && supported && mode is RuCmEngineSelection.Stable or RuCmEngineSelection.Experimental
+            && RuCmEngineSelection.IsTrustedServer(address))
+            throw new ConnectException(ConnectionStatus.UntrustedEnhancedEndpoint);
+
+        Status = ConnectionStatus.Updating;
         var installation = await RunUpdateAsync(info.BuildInformation, cancel, channel);
 
         var connectAddress = GetConnectAddress(info, infoAddr);
@@ -826,6 +835,10 @@ public partial class Connector : ObservableObject
         Connecting,
         AwaitingPrivacyPolicyAcceptance,
         ConnectionFailed,
+        CheckingSession,
+        AuthenticationRequired,
+        CheckingCompatibility,
+        UntrustedEnhancedEndpoint,
         StartingClient,
         ClientRunning,
         ClientExited,

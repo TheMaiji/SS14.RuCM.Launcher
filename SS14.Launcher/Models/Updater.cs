@@ -283,7 +283,10 @@ public sealed partial class Updater : ObservableObject
 
             // The installation ID is for launching. The content DB keeps the server's dependency.
             if (ruCmChannel != null)
+            {
+                Status = UpdateStatus.PreparingRuCmEngine;
                 enhanced = await RuCmEngine.InstallAsync(ruCmChannel, advertisedVersion, cancel);
+            }
 
             var engineVersion = enhanced == null
                 ? await InstallEngineVersionIfMissing(advertisedVersion, cancel)
@@ -916,6 +919,7 @@ public sealed partial class Updater : ObservableObject
         CheckingClientUpdate,
         CheckingEngineModules,
         DownloadingEngineVersion,
+        PreparingRuCmEngine,
         DownloadingEngineModules,
         FetchingClientManifest,
         DownloadingClientUpdate,

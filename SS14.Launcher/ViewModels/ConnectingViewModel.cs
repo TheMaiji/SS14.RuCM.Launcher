@@ -25,10 +25,10 @@ public class ConnectingViewModel : ViewModelBase
     private string? _address;
     private bool _historyRecorded;
 
-    public bool CanRetry => IsErrored && _address != null;
+    public bool CanRetry => IsErrored && _address != null && _connector.Status != AuthenticationRequired;
 
     public bool IsErrored
-        => _connector.Status == ConnectionFailed ||
+        => _connector.Status is ConnectionFailed or AuthenticationRequired or UntrustedEnhancedEndpoint ||
            _connector.Status == UpdateError ||
            _connector.Status == NotAContentBundle ||
            _connector is { Status: ClientExited, ClientExitedBadly: true };
@@ -109,7 +109,8 @@ public class ConnectingViewModel : ViewModelBase
         var outcome = _connector.Status switch
         {
             ClientRunning => "signal-history-launched",
-            ConnectionFailed => "signal-history-connection-failed",
+            ConnectionFailed or UntrustedEnhancedEndpoint => "signal-history-connection-failed",
+            AuthenticationRequired => "signal-auth-required",
             UpdateError => "signal-history-update-failed",
             ClientExited when _connector.ClientExitedBadly => "signal-history-launch-failed",
             Cancelled => "signal-history-cancelled",
@@ -129,7 +130,7 @@ public class ConnectingViewModel : ViewModelBase
     {
         get
         {
-            if (_updater.Progress == null)
+            if (_updater.Progress is not { total: > 0 })
             {
                 return 0;
             }
@@ -144,7 +145,7 @@ public class ConnectingViewModel : ViewModelBase
     {
         get
         {
-            if (_updater.Progress == null)
+            if (_updater.Progress is not { total: > 0 })
             {
                 return "";
             }
@@ -161,14 +162,10 @@ public class ConnectingViewModel : ViewModelBase
 
     public bool ProgressIndeterminate
         => _connector.Status != Updating
-           || _updater.Progress == null;
+           || _updater.Progress is not { total: > 0 };
 
     public bool ProgressBarVisible
-        => _connector.Status != ClientExited &&
-           _connector.Status != ClientRunning &&
-           _connector.Status != ConnectionFailed &&
-           _connector.Status != UpdateError &&
-           _connector.Status != NotAContentBundle;
+        => !IsErrored && _connector.Status is not (ClientExited or ClientRunning);
 
     public bool SpeedIndeterminate => _connector.Status != Updating || _updater.Speed == null;
 
@@ -192,6 +189,7 @@ public class ConnectingViewModel : ViewModelBase
             {
                 Updater.UpdateStatus.CheckingClientUpdate => "connecting-update-status-checking-client-update",
                 Updater.UpdateStatus.DownloadingEngineVersion => "connecting-update-status-downloading-engine",
+                Updater.UpdateStatus.PreparingRuCmEngine => "signal-preparing-rucm-engine",
                 Updater.UpdateStatus.DownloadingClientUpdate => "connecting-update-status-downloading-content",
                 Updater.UpdateStatus.FetchingClientManifest => "connecting-update-status-fetching-manifest",
                 Updater.UpdateStatus.Verifying => "connecting-update-status-verifying",
@@ -207,6 +205,10 @@ public class ConnectingViewModel : ViewModelBase
             }))) + _reasonSuffix,
             Connecting => _loc.GetString("connecting-status-connecting") + _reasonSuffix,
             ConnectionFailed => _loc.GetString("connecting-status-connection-failed"),
+            CheckingSession => _loc.GetString("signal-checking-session"),
+            AuthenticationRequired => _loc.GetString("signal-auth-required"),
+            CheckingCompatibility => _loc.GetString("signal-checking-compatibility"),
+            UntrustedEnhancedEndpoint => _loc.GetString("signal-untrusted-enhanced-endpoint"),
             StartingClient => _loc.GetString("connecting-status-starting-client") + _reasonSuffix,
             NotAContentBundle => _loc.GetString("connecting-status-not-a-content-bundle"),
             ClientExited => _connector.ClientExitedBadly
@@ -270,7 +272,7 @@ public class ConnectingViewModel : ViewModelBase
 
     public void Retry()
     {
-        if (!IsErrored || _address is not { } address || _windowVm.ConnectingVM != this)
+        if (!CanRetry || _address is not { } address || _windowVm.ConnectingVM != this)
             return;
 
         CloseOverlay();
