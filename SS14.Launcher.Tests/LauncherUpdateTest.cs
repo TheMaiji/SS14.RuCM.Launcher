@@ -95,6 +95,12 @@ public sealed class LauncherUpdateTest
             var switched = await LauncherHostProgram.TryUpdate(root, statePath, current, policy, [], client,
                 (_, _, _, marker) =>
                 {
+                    var lease = Path.Combine(Path.GetDirectoryName(marker)!, "host.lease");
+                    var error = Assert.Throws<IOException>(() =>
+                    {
+                        using var probe = File.OpenRead(lease);
+                    });
+                    Assert.That(error!.HResult & 0xffff, Is.EqualTo(32));
                     var system = Environment.GetFolderPath(Environment.SpecialFolder.System);
                     if (healthy)
                         File.WriteAllText(marker, "");

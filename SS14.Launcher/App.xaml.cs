@@ -149,9 +149,12 @@ public class App : Application
         };
 
         var lc = new LauncherCommands(viewModel);
-        lc.RunCommandTask();
         Locator.CurrentMutable.RegisterConstant(lc);
-        msgr.StartServerTask(lc);
+        void StartCommands()
+        {
+            lc.RunCommandTask();
+            msgr.StartServerTask(lc);
+        }
 
         if (ConfigConstants.IsAuthOverride)
         {
@@ -160,30 +163,84 @@ public class App : Application
             viewModel.StartAuthOverrideCountdown();
         }
 
-        if (OperatingSystem.IsWindows() && Environment.GetEnvironmentVariable("RUCM_LAUNCH_HEALTH") is { } health)
-        {
-            // The host stages the health rendezvous next to, not inside, the version directory.
-            var install = Directory.GetParent(LauncherPaths.DirLauncherInstall)?.Parent?.FullName;
-            var staging = Path.GetDirectoryName(health);
-            if (install != null && staging != null
-                && string.Equals(Path.GetDirectoryName(staging), install, StringComparison.OrdinalIgnoreCase)
-                && Path.GetFileName(staging).StartsWith("stage-", StringComparison.Ordinal)
-                && Path.GetFileName(health) == "healthy")
-            {
-                window.Opened += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-                {
-                    try
-                    {
-                        using var marker = new FileStream(health, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-                    }
-                    catch (IOException) { }
-                    catch (UnauthorizedAccessException) { }
-                }, Avalonia.Threading.DispatcherPriority.Background);
-            }
-            Environment.SetEnvironmentVariable("RUCM_LAUNCH_HEALTH", null);
-        }
+        if (!ConfigureUpdateProbe(window, StartCommands))
+            StartCommands();
 
         window.Show();
+    }
+
+    private static bool ConfigureUpdateProbe(Window window, Action startCommands)
+    {
+        if (!OperatingSystem.IsWindows() ||
+            Environment.GetEnvironmentVariable("RUCM_LAUNCH_HEALTH") is not { } health)
+            return false;
+
+        Environment.SetEnvironmentVariable("RUCM_LAUNCH_HEALTH", null);
+        var install = Directory.GetParent(LauncherPaths.DirLauncherInstall)?.Parent?.FullName;
+        var staging = Path.GetDirectoryName(health);
+        if (install == null || staging == null ||
+            !string.Equals(Path.GetDirectoryName(staging), install, StringComparison.OrdinalIgnoreCase) ||
+            !Path.GetFileName(staging).StartsWith("stage-", StringComparison.Ordinal) ||
+            Path.GetFileName(health) != "healthy")
+            return false;
+
+        window.IsEnabled = false;
+        window.Opened += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(async () =>
+        {
+            try
+            {
+                using (new FileStream(health, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    // The host uses file existence as the readiness signal.
+                }
+
+                var state = Path.Combine(install, "current.json");
+                var version = Path.GetFileName(LauncherPaths.DirLauncherInstall);
+                var lease = Path.Combine(staging, "host.lease");
+                for (var attempt = 0; attempt < 50; attempt++)
+                {
+                    if (IsActiveUpdateVersion(state, version))
+                    {
+                        startCommands();
+                        window.IsEnabled = true;
+                        return;
+                    }
+
+                    if (!IsUpdateHostActive(lease) && !IsActiveUpdateVersion(state, version))
+                        break;
+                    await Task.Delay(100);
+                }
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+
+            window.Close();
+        }, Avalonia.Threading.DispatcherPriority.Background);
+        return true;
+    }
+
+    private static bool IsActiveUpdateVersion(string state, string version)
+    {
+        try
+        {
+            // Share delete so an inspection never blocks the host's atomic replacement.
+            using var file = File.Open(state, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var data = System.Text.Json.JsonDocument.Parse(file);
+            return data.RootElement.TryGetProperty("Directory", out var entry) && entry.GetString() == version;
+        }
+        catch (IOException) { return false; }
+        catch (System.Text.Json.JsonException) { return false; }
+    }
+
+    private static bool IsUpdateHostActive(string lease)
+    {
+        try
+        {
+            using var file = File.Open(lease, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            return false;
+        }
+        catch (IOException ex) when ((ex.HResult & 0xffff) is 32 or 33) { return true; }
+        catch (IOException) { return false; }
     }
 
     private void OnExit(object? sender, ControlledApplicationLifetimeExitEventArgs e)

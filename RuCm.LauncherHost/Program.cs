@@ -163,6 +163,7 @@ internal static class Program
         var published = false;
         var committed = false;
         Process? candidate = null;
+        FileStream? probeLease = null;
         try
         {
             using (var archive = new FileStream(package, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None))
@@ -177,6 +178,8 @@ internal static class Program
                 Directory.Delete(destination, recursive: true);
             Directory.Move(Path.Combine(staging, "payload"), destination);
             published = true;
+            probeLease = new FileStream(Path.Combine(staging, "host.lease"), FileMode.CreateNew,
+                FileAccess.Write, FileShare.None);
             candidate = start(root, next.Directory, args, health);
             for (var i = 0; i < 75 && !candidate.HasExited && !File.Exists(health); i++)
                 await Task.Delay(200);
@@ -207,6 +210,7 @@ internal static class Program
             }
 
             candidate?.Dispose();
+            probeLease?.Dispose();
             if (!committed && published)
                 TryDeleteDirectory(destination);
             TryDeleteDirectory(staging);
