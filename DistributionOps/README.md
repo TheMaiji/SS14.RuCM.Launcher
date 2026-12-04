@@ -8,6 +8,8 @@
 этого формата запускают RuCM CI. Унаследованные теги `v*` зарезервированы
 для отдельного upstream-процесса.
 
+[Результаты production-приёмки](ACCEPTANCE.md).
+
 ## Рабочая станция владельца
 
 Нужны .NET 10, Python 3.11+, OpenSSL 3 и OpenSSH. Один раз
@@ -28,12 +30,16 @@
 права на локальные каталоги подготовки и храните сведения о GitHub run,
 исходном коммите, SHA архива и подтверждённом SHA манифеста в журнале выпуска.
 
+На Windows проверьте, что `Get-Command ssh` указывает на системный OpenSSH
+и SSH-агенту доступен отдельный транспортный ключ. Для отправки используйте
+`RUCM_DEPLOY_HOST` и сохранённый проверенный ключ origin. Закрытый ключ
+транспорта не участвует в подписи артефакта.
+
 ## Новый выпуск и Experimental
 
 1. Обновите клиентский идентификатор, дождитесь CI ветки и поставьте тег
    `rucm-<BuildId>` на проверенный коммит. Workflow поддерживает и ручной
-   запуск. До запуска первого CI коммит маркировки `309747c2037a34f7d15b8eedd8f996484d09a486`
-   и сам workflow должны быть доступны в ветке. Для ручного запуска сначала
+   запуск. Убедитесь, что CI и клиентский маркер уже доступны в релизной ветке. Для ручного запуска сначала
    добавьте тот же файл workflow в default branch репозитория движка, затем
    выберите `rucm/enhanced-engine` в интерфейсе GitHub Actions или используйте
    `gh workflow run rucm-engine.yml --ref rucm/enhanced-engine -R flex5hybrid/RobustToolbox`.
@@ -56,16 +62,24 @@
 
 ## Продвижение, откат и продление
 
+Для каждой операции сначала выполните dry-run и запишите текущий номер
+публикации. После подготовки комплекта отдельно утвердите BuildId, SHA ZIP
+и SHA манифеста. Для Stable администратор также создаёт разрешение по
+SHA манифеста согласно [инструкции Debian 13](DEBIAN13.md#4-установить-ограничения-ssh-и-systemd).
+В командах ниже SHA указывается отдельно для каждого комплекта.
+
 ```powershell
 python -B DistributionOps/release.py promote --output stable-ready --dry-run
 python -B DistributionOps/release.py promote --output stable-ready
-python -B DistributionOps/release.py publish stable --bundle stable-ready --approve $ReviewedManifestSha256
+python -B DistributionOps/release.py publish stable --bundle stable-ready --approve $PromoteManifestSha256
 
+python -B DistributionOps/release.py rollback --manifest previous-stable.json --output rollback-ready --dry-run
 python -B DistributionOps/release.py rollback --manifest previous-stable.json --output rollback-ready
-python -B DistributionOps/release.py publish stable --bundle rollback-ready --approve $ReviewedManifestSha256
+python -B DistributionOps/release.py publish stable --bundle rollback-ready --approve $RollbackManifestSha256
 
+python -B DistributionOps/release.py renew stable --days 14 --output renewed-stable --dry-run
 python -B DistributionOps/release.py renew stable --days 14 --output renewed-stable
-python -B DistributionOps/release.py publish stable --bundle renewed-stable --approve $ReviewedManifestSha256
+python -B DistributionOps/release.py publish stable --bundle renewed-stable --approve $RenewalManifestSha256
 ```
 
 Для отката возьмите точную сохранённую копию прежнего подписанного Stable из
@@ -73,12 +87,14 @@ python -B DistributionOps/release.py publish stable --bundle renewed-stable --ap
 об архиве. Публикуется новый манифест со следующим номером. Продление действует
 так же и поддерживает оба канала. Dry-run оставляет только вывод, читает текущий
 CDN и сервер, проверяет входные данные и вычисляет следующий номер. Срок
-действия можно задать от 1 до 30 дней.
+действия можно задать от 1 до 30 дней. Для продления Experimental подставьте
+`experimental` в команды `renew` и `publish`. После публикации проверьте
+HTTPS и origin, затем зафиксируйте номер и хэши в журнале выпуска.
 
 ## Настройка приёмника после отдельной приёмки
 
 Точные команды, обязательное отдельное утверждение Stable и права на каталог
-утверждений описаны в [инструкции Debian 12](DEBIAN12.md). Опциональная
+утверждений описаны в [инструкции Debian 13](DEBIAN13.md). Опциональная
 переменная GH_TOKEN даёт только чтение GitHub Actions, если его API требует
 авторизацию. При подготовке Experimental инструмент заново скачивает
 артефакт и сверяет внешний SHA‑256 из API GitHub перед локальным подписанием.
@@ -95,8 +111,7 @@ CDN и сервер, проверяет входные данные и вычи�
 `python -B DistributionOps/release.py monitor` проверяет оба канала с
 публичными ключами, скачивает и проверяет архивы, сверяет `build.engine_version`
 из `https://play.rumc.dev/info` и сообщает об истечении срока за 72, 48 и 24 часа.
-Ошибки дают ненулевой код завершения. После приёмки установите прилагаемые
-`rucm-monitor.service` и `rucm-monitor.timer`, включите таймер. Настройте HTTPS webhook в соответствии с инструкцией Debian 12.
+Ошибки дают ненулевой код завершения. На production активен `rucm-monitor.timer`; текущая доставка ограничена journald. [Подключение Discord](DEBIAN13.md#5-мониторинг-и-оставшаяся-настройка-discord) остаётся отдельной операционной задачей.
 Сервис хранит состояние предупреждений, подавляет дубликаты и отправляет
 уведомление о восстановлении. Приёмник webhook должен учитывать
 Idempotency-Key. Монитор только читает данные.

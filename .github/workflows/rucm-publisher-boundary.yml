@@ -1,8 +1,10 @@
 name: RuCM Publisher Boundary
 
 on:
+  pull_request:
+    branches: [rucm/distribution]
   push:
-    branches: [codex/rucm-phase-v-production-readiness]
+    branches: [rucm/distribution]
 
 permissions:
   contents: read
