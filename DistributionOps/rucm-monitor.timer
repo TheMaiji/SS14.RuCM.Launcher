@@ -1,0 +1,10 @@
+[Unit]
+Description=Check RuCM engine distribution every hour
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+RandomizedDelaySec=3m
+
+[Install]
+WantedBy=timers.target
