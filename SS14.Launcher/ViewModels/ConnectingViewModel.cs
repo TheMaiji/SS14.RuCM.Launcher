@@ -51,6 +51,11 @@ public class ConnectingViewModel : ViewModelBase
             switch (e.PropertyName)
             {
                 case nameof(_connector.Status):
+                    if (_connector.Status == ClientRunning)
+                    {
+                        _windowVm.ClientSessionChanged(true);
+                        _connector.ClientSessionEnded += () => _windowVm.ClientSessionChanged(false);
+                    }
                     RecordConnectionOutcome();
                     OnPropertyChanged(nameof(CanRetry));
                     OnPropertyChanged(nameof(ProgressIndeterminate));

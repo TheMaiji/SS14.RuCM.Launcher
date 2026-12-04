@@ -22,7 +22,21 @@
       <Button Content="{loc:Loc tab-options-open-log-directory}" DockPanel.Dock="Bottom" HorizontalAlignment="Left"
               Command="{Binding OpenLogDirectory}"/>
 
-      <StackPanel Orientation="Vertical">
+      <StackPanel Orientation="Vertical" Background="#0C100E" Margin="24,12" Spacing="6">
+        <TextBlock Text="{loc:Loc tab-options-title}" Foreground="#E3E6DB" FontSize="42" Margin="4,0,0,8" />
+        <Border BorderThickness="1" BorderBrush="#39433A" Background="#141C16" Padding="14">
+          <StackPanel Spacing="8">
+            <TextBlock Text="{loc:Loc signal-effects}" Foreground="#EFB35C" />
+            <ComboBox SelectedIndex="{Binding SignalEffects, Mode=TwoWay}"
+                      AutomationProperties.Name="{loc:Loc signal-effects}">
+              <ComboBoxItem Content="{loc:Loc signal-effects-full}" />
+              <ComboBoxItem Content="{loc:Loc signal-effects-reduced}" />
+              <ComboBoxItem Content="{loc:Loc signal-effects-disabled}" />
+            </ComboBox>
+            <CheckBox Content="{loc:Loc signal-audio}" IsChecked="{Binding SignalAudio, Mode=TwoWay}"
+                      IsEnabled="{Binding SignalAudioAvailable}" />
+          </StackPanel>
+        </Border>
         <views:LanguageSelector HorizontalAlignment="Left" Margin="4" DataContext="{Binding Language}"
                                 Placement="BottomEdgeAlignedLeft" />
         <Button Content="{loc:Loc tab-options-account-settings}" Margin="4" Command="{Binding OpenAccountSettings}" HorizontalAlignment="Left" />

@@ -40,9 +40,60 @@ public class OptionsTabViewModel : MainWindowTabViewModel
 
             Cfg.SetCVar(CVars.RuCmEngineMode, value);
             OnPropertyChanged(nameof(RuCmEngineMode));
+            OnPropertyChanged(nameof(IsStandardEngine));
+            OnPropertyChanged(nameof(IsStableEngine));
+            OnPropertyChanged(nameof(IsExperimentalEngine));
             Cfg.CommitConfig();
         }
     }
+
+    public bool IsStandardEngine
+    {
+        get => RuCmEngineMode == RuCmEngineSelection.Standard;
+        set { if (value) RuCmEngineMode = RuCmEngineSelection.Standard; }
+    }
+
+    public bool IsStableEngine
+    {
+        get => RuCmEngineMode == RuCmEngineSelection.Stable;
+        set { if (value) RuCmEngineMode = RuCmEngineSelection.Stable; }
+    }
+
+    public bool IsExperimentalEngine
+    {
+        get => RuCmEngineMode == RuCmEngineSelection.Experimental;
+        set { if (value) RuCmEngineMode = RuCmEngineSelection.Experimental; }
+    }
+
+    public int SignalEffects
+    {
+        get => Math.Clamp(Cfg.GetCVar(CVars.SignalEffects), 0, 2);
+        set
+        {
+            if (value is < 0 or > 2 || value == SignalEffects)
+                return;
+
+            Cfg.SetCVar(CVars.SignalEffects, value);
+            Cfg.CommitConfig();
+            OnPropertyChanged();
+        }
+    }
+
+    public bool SignalAudio
+    {
+        get => Cfg.GetCVar(CVars.SignalAudio);
+        set
+        {
+            if (value == SignalAudio)
+                return;
+
+            Cfg.SetCVar(CVars.SignalAudio, value);
+            Cfg.CommitConfig();
+            OnPropertyChanged();
+        }
+    }
+
+    public bool SignalAudioAvailable => OperatingSystem.IsWindows();
 
     public bool CompatMode
     {

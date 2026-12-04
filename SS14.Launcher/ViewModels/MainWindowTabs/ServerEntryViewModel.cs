@@ -93,6 +93,7 @@ public sealed class ServerEntryViewModel : ObservableRecipient, IRecipient<Favor
         ? _loc.GetString("server-entry-remove-favorite")
         : _loc.GetString("server-entry-add-favorite");
 
+    public string FavoriteMark => IsFavorite ? "★" : "☆";
     public bool IsFavorite => _cfg.FavoriteServers.Lookup(Address).HasValue;
 
     public bool ViewedInFavoritesPane { get; set; }
@@ -198,6 +199,8 @@ public sealed class ServerEntryViewModel : ObservableRecipient, IRecipient<Favor
         }
 
         _cfg.CommitConfig();
+        OnPropertyChanged(nameof(FavoriteMark));
+        OnPropertyChanged(nameof(FavoriteButtonText));
     }
 
     public void FavoriteRaiseButtonPressed()
@@ -214,6 +217,7 @@ public sealed class ServerEntryViewModel : ObservableRecipient, IRecipient<Favor
     public void Receive(FavoritesChanged message)
     {
         OnPropertyChanged(nameof(IsFavorite));
+        OnPropertyChanged(nameof(FavoriteMark));
         OnPropertyChanged(nameof(FavoriteButtonText));
     }
 

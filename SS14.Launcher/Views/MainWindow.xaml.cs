@@ -22,6 +22,13 @@ public partial class MainWindow : Window
         InitializeComponent();
 
         DarkMode();
+        Activated += (_, _) => UpdateSignalWindowActivity();
+        Deactivated += (_, _) => UpdateSignalWindowActivity();
+        PropertyChanged += (_, e) =>
+        {
+            if (e.Property == WindowStateProperty)
+                UpdateSignalWindowActivity();
+        };
 
         AddHandler(DragDrop.DragEnterEvent, DragEnter);
         AddHandler(DragDrop.DragLeaveEvent, DragLeave);
@@ -31,6 +38,15 @@ public partial class MainWindow : Window
         _content = (MainWindowContent) Content!;
 
         ReloadTitle();
+    }
+
+    private void UpdateSignalWindowActivity()
+    {
+        if (_viewModel is not { } vm)
+            return;
+
+        vm.QuietWindow = !IsActive || WindowState == WindowState.Minimized;
+        vm.RefreshSignalEffects();
     }
 
     public void ReloadContent()

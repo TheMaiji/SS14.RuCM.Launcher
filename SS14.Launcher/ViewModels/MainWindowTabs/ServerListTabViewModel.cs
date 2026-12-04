@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
 using Avalonia.Threading;
+using DynamicData;
 using Microsoft.Toolkit.Mvvm.ComponentModel;
 using Splat;
 using SS14.Launcher.Localization;
@@ -76,6 +77,30 @@ public partial class ServerListTabViewModel : MainWindowTabViewModel
         }
     }
 
+    public MainWindowViewModel MainWindow => _windowVm;
+
+    private bool _favoritesOnly;
+    public bool FavoritesOnly
+    {
+        get => _favoritesOnly;
+        set
+        {
+            if (SetProperty(ref _favoritesOnly, value))
+                UpdateSearchedList();
+        }
+    }
+
+    private bool _showAllServers;
+    public bool ShowAllServers
+    {
+        get => _showAllServers;
+        set
+        {
+            if (SetProperty(ref _showAllServers, value))
+                UpdateSearchedList();
+        }
+    }
+
     public int SortIndex
     {
         get => Math.Clamp(_windowVm.Cfg.GetCVar(CVars.SignalServerSort), 0, 1);
@@ -126,6 +151,11 @@ public partial class ServerListTabViewModel : MainWindowTabViewModel
         Filters.FiltersUpdated += FiltersOnFiltersUpdated;
 
         _windowVm = windowVm;
+        _windowVm.Cfg.FavoriteServers.Connect().Subscribe(_ =>
+        {
+            if (FavoritesOnly)
+                Dispatcher.UIThread.Post(UpdateSearchedList);
+        });
         _serverListCache = Locator.Current.GetRequiredService<ServerListCache>();
 
         _serverListCache.AllServers.CollectionChanged += ServerListUpdated;
@@ -186,13 +216,13 @@ public partial class ServerListTabViewModel : MainWindowTabViewModel
 
         foreach (var server in _serverListCache.AllServers)
         {
-            if (!DoesSearchMatch(server))
+            if (!DoesSearchMatch(server) || (FavoritesOnly && !_windowVm.Cfg.FavoriteServers.Lookup(server.Address).HasValue))
                 continue;
 
             sortList.Add(server);
         }
 
-        Filters.ApplyFilters(sortList);
+        Filters.ApplyFilters(sortList, ShowAllServers);
 
 
 
@@ -208,7 +238,15 @@ public partial class ServerListTabViewModel : MainWindowTabViewModel
             searchedServers.Add(vm);
         }
 
-        var previous = SelectedServer;
+        if (FavoritesOnly)
+        {
+            // Manually added favorites remain available even when they are absent from the hub.
+            var hubAddresses = _serverListCache.AllServers.Select(server => server.Address).ToHashSet(StringComparer.Ordinal);
+            searchedServers.AddRange(_windowVm.HomeTab.Favorites.Where(favorite =>
+                !hubAddresses.Contains(favorite.ServerAddress) && DoesSearchMatch(favorite.CacheData)));
+        }
+
+        var previousAddress = SelectedServer?.ServerAddress;
         var prioritized = searchedServers.OrderByDescending(server => server.IsRuCm);
         var ordered = SortIndex == 0
             ? prioritized.ThenByDescending(server => server.CacheData.PlayerCount)
@@ -216,9 +254,8 @@ public partial class ServerListTabViewModel : MainWindowTabViewModel
         SearchedServers.SetItems(ordered
             .ThenBy(server => server.Name, StringComparer.CurrentCultureIgnoreCase)
             .ThenBy(server => server.ServerAddress, StringComparer.Ordinal));
-        SelectedServer = previous != null && searchedServers.Contains(previous)
-            ? previous
-            : SearchedServers.FirstOrDefault();
+        SelectedServer = SearchedServers.FirstOrDefault(server => server.ServerAddress == previousAddress)
+            ?? SearchedServers.FirstOrDefault();
 
         OnPropertyChanged(nameof(ListText));
     }
@@ -226,6 +263,9 @@ public partial class ServerListTabViewModel : MainWindowTabViewModel
     private bool DoesSearchMatch(ServerStatusData data)
     {
         if (string.IsNullOrWhiteSpace(SearchString))
+            return true;
+
+        if (data.Address.Contains(SearchString.Trim(), StringComparison.OrdinalIgnoreCase))
             return true;
 
         return data.Name != null &&

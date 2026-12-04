@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -231,7 +231,7 @@ public sealed partial class ServerListFiltersViewModel : ObservableObject
     /// <summary>
     /// Apply active filter preferences to a list, removing all servers that do not fit the criteria.
     /// </summary>
-    public void ApplyFilters(List<ServerStatusData> list)
+    public void ApplyFilters(List<ServerStatusData> list, bool showAllServers)
     {
         TotalServers = list.Count;
 
@@ -268,7 +268,7 @@ public sealed partial class ServerListFiltersViewModel : ObservableObject
                 eighteenPlus = false;
         }
 
-        for (var i = 0; i < list.Count; i++)
+        for (var i = 0; !showAllServers && i < list.Count; i++)
         {
             var server = list[i];
             if (DoesServerMatch(server))

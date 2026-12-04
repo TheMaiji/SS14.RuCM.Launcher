@@ -42,6 +42,7 @@ public partial class Connector : ObservableObject
     [ObservableProperty] private ConnectionStatus _status = ConnectionStatus.None;
     [ObservableProperty] private bool _clientExitedBadly;
     [ObservableProperty] private bool _privacyPolicyDifferentVersion;
+    public event Action? ClientSessionEnded;
     public ServerPrivacyPolicyInfo? PrivacyPolicyInfo { get; private set; }
 
     public async void Connect(string address, CancellationToken cancel = default)
@@ -296,7 +297,14 @@ public partial class Connector : ObservableObject
             if (!clientProc.HasExited)
             {
                 Status = ConnectionStatus.ClientRunning;
-                await waitClient;
+                try
+                {
+                    await waitClient;
+                }
+                finally
+                {
+                    ClientSessionEnded?.Invoke();
+                }
                 return;
             }
 
