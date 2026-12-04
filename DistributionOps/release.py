@@ -24,6 +24,8 @@ CHANNELS = ("stable", "experimental")
 ARCHIVE = "Robust.Client_win-x64.zip"
 GITHUB = f"https://api.github.com/repos/{REPO}/actions/"
 ACCEPTANCE_REF = "refs/heads/codex/rucm-phase-v-acceptance"
+CANDIDATE_REF = "refs/heads/codex/rucm-297.0.1-rucm.3"
+CANDIDATE_COMMIT = "10932edad9fa2d38a1e767d7a8db3cbde8f61437"
 COMPAT = "297.0.1"
 STOCK = "0f34dec2069aa8a6c10530dce8061ba16646f345"
 MAX_MANIFEST = 32 * 1024
@@ -105,8 +107,10 @@ def check_artifact(folder, run_id, commit):
     if not re.fullmatch(r"297\.0\.1-rucm\.[1-9][0-9]*", build):
         raise ValueError("Invalid RuCM build ID")
     ref = metadata["ref"]
-    if ref not in ("refs/heads/rucm/enhanced-engine", ACCEPTANCE_REF, f"refs/tags/rucm-{build}"):
+    if ref not in ("refs/heads/rucm/enhanced-engine", ACCEPTANCE_REF, CANDIDATE_REF, f"refs/tags/rucm-{build}"):
         raise ValueError("Unexpected build ref")
+    if ref == CANDIDATE_REF and (commit != CANDIDATE_COMMIT or build != "297.0.1-rucm.3"):
+        raise ValueError("This candidate ref is trusted for the reviewed rucm.3 commit only")
     attempt = metadata.get("run_attempt", 1)
     if type(attempt) is not int or attempt < 1:
         raise ValueError("Invalid run attempt")

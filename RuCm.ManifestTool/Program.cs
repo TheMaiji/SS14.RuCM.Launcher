@@ -32,8 +32,8 @@ try
             await Inspect(channel, input, manifestPublic);
             break;
         case ["publish-cdn", var channel, var manifest, var archive, var archivePublic, var manifestPublic,
-              var root, var history]:
-            await VerifyOrPublish(channel, manifest, archive, archivePublic, manifestPublic, root, history);
+              var root, var history, var approvals]:
+            await VerifyOrPublish(channel, manifest, archive, archivePublic, manifestPublic, root, history, approvals);
             break;
         default:
             Console.Error.WriteLine(
@@ -42,7 +42,7 @@ try
                 verify <channel> <manifest.json> <archive.zip> <archive-public.pem> <manifest-public.pem>
                 verify-history <channel> <manifest.json> <archive.zip> <archive-public.pem> <manifest-public.pem>
                 inspect <channel> <manifest.json> <manifest-public.pem>
-                publish-cdn <channel> <manifest.json> <archive.zip> <archive-public.pem> <manifest-public.pem> <engine-root-directory> <private-history-directory>
+                publish-cdn <channel> <manifest.json> <archive.zip> <archive-public.pem> <manifest-public.pem> <engine-root-directory> <private-history-directory> <stable-approvals-directory>
                 publish <channel> <manifest.json> <archive.zip> <archive-public.pem> <manifest-public.pem> <engine-root-directory>
                 """);
             return 2;
@@ -105,7 +105,7 @@ static async Task Create(string channel, string sequence, string build, string c
 }
 
 static async Task VerifyOrPublish(string channel, string input, string archivePath, string archivePublic,
-    string manifestPublic, string? root, string? history = null, bool allowExpired = false)
+    string manifestPublic, string? root, string? history = null, string? stableApprovals = null, bool allowExpired = false)
 {
     var key = ManifestFormat.ImportPublicKey(File.ReadAllBytes(manifestPublic));
     var archiveKey = ManifestFormat.ImportPublicKey(File.ReadAllBytes(archivePublic));
@@ -121,6 +121,13 @@ static async Task VerifyOrPublish(string channel, string input, string archivePa
         using var publishLock = new FileStream(Path.Combine(root, ".publish.lock"), FileMode.OpenOrCreate,
             FileAccess.ReadWrite, FileShare.None);
         var manifestPath = Path.Combine(root, channel, "manifest.json");
+        string? approvalPath = null;
+        if (history != null && channel == "stable")
+        {
+            approvalPath = Path.Combine(stableApprovals!,
+                Convert.ToHexStringLower(SHA256.HashData(container)) + ".approved");
+            RequireStableApproval(approvalPath);
+        }
         byte[]? previousContainer = null;
         long previousSequence = 0;
         if (File.Exists(manifestPath))
@@ -160,6 +167,8 @@ static async Task VerifyOrPublish(string channel, string input, string archivePa
             {
                 var historyPath = Path.Combine(history, channel,
                     previousSequence.ToString(CultureInfo.InvariantCulture) + ".json");
+                if (new FileInfo(historyPath).LinkTarget != null)
+                    throw new InvalidDataException("Release history cannot be a symbolic link.");
                 if (File.Exists(historyPath))
                 {
                     var saved = await Read(historyPath, ManifestFormat.MaxEnvelopeSize);
@@ -182,6 +191,8 @@ static async Task VerifyOrPublish(string channel, string input, string archivePa
         }
 
         ManifestFormat.Verify(container, key, channel, DateTimeOffset.UtcNow);
+        if (approvalPath != null)
+            RequireStableApproval(approvalPath);
         await AtomicFile.WriteAsync(manifestPath, container, overwrite: true);
     }
 
@@ -213,4 +224,10 @@ static async Task<byte[]?> Download(HttpClient http, Uri uri, int limit, bool al
     response.EnsureSuccessStatusCode();
     await using var body = await response.Content.ReadAsStreamAsync(timeout.Token);
     return await AtomicFile.ReadBoundedAsync(body, limit, timeout.Token);
+}
+static void RequireStableApproval(string path)
+{
+    var approval = new FileInfo(path);
+    if (!approval.Exists || (approval.Attributes & FileAttributes.ReparsePoint) != 0)
+        throw new InvalidDataException("Stable requires a separately authorized manifest SHA-256.");
 }

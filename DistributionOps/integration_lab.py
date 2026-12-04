@@ -35,6 +35,7 @@ def replace(path, old, new):
 
 class LabServer(SimpleHTTPRequestHandler):
     events = {}
+    discord_messages = []
     event_attempts = []
     down = False
     corrupt = False
@@ -54,6 +55,17 @@ class LabServer(SimpleHTTPRequestHandler):
             super().do_GET()
 
     def do_POST(self):
+        if self.path == "/discord?wait=true":
+            payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            assert payload["allowed_mentions"] == {"parse": []}
+            assert "RuCM" in payload["content"] and len(payload["content"]) < 2000
+            self.discord_messages.append(payload)
+            data = b'{"id":"42345"}'
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
         assert self.path == "/alerts"
         data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         event_id = self.headers["Idempotency-Key"]
@@ -118,6 +130,8 @@ def suite(source, work):
     root = www / "engine"
     history = work / "history"
     root.mkdir(parents=True)
+    for channel_dir in ("stable", "experimental", "packages"):
+        (root / channel_dir).mkdir()
     history.mkdir()
     (www / "info").write_text('{"build":{"engine_version":"297.0.1"}}')
     ca, cert, key = tls_certificate(work)
@@ -150,7 +164,7 @@ def exercise(work, root, history, ops, tool, ca, host):
     cli = ("dotnet", tool)
     approvals = work / "stable-approvals"
     approvals.mkdir()
-    receive = (sys.executable, "-B", ops / "receive.py", "--tool", tool, "--root", root, "--history", history,
+    receive = (sys.executable, "-B", ops / "publisher.py", "--tool", tool, "--root", root, "--history", history,
                "--archive-public", apub, "--manifest-public", mpub, "--stable-approvals", approvals)
     release = (sys.executable, "-B", ops / "release.py")
 
@@ -225,6 +239,18 @@ def exercise(work, root, history, ops, tool, ca, host):
     disconnected = stream(next_one, "stable")[:-3]
     run(*receive, input=disconnected, ok=False, env=env)
     assert_current("stable", 4, a)
+    link = root / "packages" / (hashlib.sha256((next_two / ARCHIVE).read_bytes()).hexdigest() + ".zip")
+    if not link.exists():
+        try:
+            link.symlink_to(stable1 / ARCHIVE)
+        except OSError:
+            if os.name != "nt":
+                raise
+        else:
+            rejected = submit(next_two, "stable", ok=False)
+            assert b"Unexpected filesystem object" in rejected.stderr
+            link.unlink()
+            assert_current("stable", 4, a)
     LabServer.down = True
     submit(next_one, "stable", ok=False)
     assert_current("stable", 4, a)
@@ -292,6 +318,15 @@ def exercise(work, root, history, ops, tool, ca, host):
     (root / "experimental" / "manifest.json").write_bytes(wire.read_bytes())
     run(*report, env=env, ok=False)
     assert any(event["event"] == "expired" for event in LabServer.events.values())
+    discord_check = ("import sys; from pathlib import Path; from notify import deliver, send_discord; "
+                     "db, endpoint = Path(sys.argv[1]), sys.argv[2]; "
+                     "events = [('stable','integrity','@everyone ' + 'x' * 3000)]; "
+                     "deliver(db, endpoint, events, sender=send_discord); "
+                     "deliver(db, endpoint, events, sender=send_discord)")
+    run(sys.executable, "-B", "-c", discord_check, work / "discord.sqlite3", host + "/discord",
+        env=dict(env, PYTHONPATH=str(ops)))
+    assert len(LabServer.discord_messages) == 1
+    print("Discord-compatible HTTPS: delivery acknowledgement, mention suppression, deduplication: PASS")
     print("HTTPS: Experimental bootstrap, promotion, rollback, renewal, stale/tampered rejection,"
           " concurrent publish, truncated upload recovery, 503 fail-closed, webhook dedup/recovery: PASS")
 

@@ -10,7 +10,6 @@ Environment=RUCM_MANIFEST_TOOL=/opt/rucm-release/tool/RuCm.ManifestTool.dll
 Environment=RUCM_ARCHIVE_PUBLIC=/etc/rucm-release/archive-public.pem
 Environment=RUCM_MANIFEST_PUBLIC=/etc/rucm-release/manifest-public.pem
 EnvironmentFile=/etc/rucm-release/monitor.env
-LoadCredential=webhook-token:/etc/rucm-release/webhook-token
 StateDirectory=rucm-monitor
 ExecStart=/usr/bin/python3 -B /opt/rucm-release/ops/notify.py --state /var/lib/rucm-monitor/state.sqlite3
 TimeoutStartSec=300
