@@ -6,8 +6,8 @@
     <!-- Launcher-loader shared stuff -->
     <PackageVersion Include="Microsoft.Data.Sqlite.Core" Version="7.0.4" />
     <PackageVersion Include="Splat" Version="15.3.1" />
-    <PackageVersion Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.4" Condition="'$(UseSystemSqlite)' != 'True'" />
-    <PackageVersion Include="SQLitePCLRaw.provider.sqlite3" Version="2.1.4" Condition="'$(UseSystemSqlite)' == 'True'" />
+    <PackageVersion Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" Condition="'$(UseSystemSqlite)' != 'True'" />
+    <PackageVersion Include="SQLitePCLRaw.provider.sqlite3" Version="3.0.5" Condition="'$(UseSystemSqlite)' == 'True'" />
     <PackageVersion Include="NSec.Cryptography" Version="25.4.0"/>
     <PackageVersion Include="SharpZstd.Interop" Version="1.5.2-beta2"/>
     <PackageVersion Include="JetBrains.Annotations" Version="2023.2.0-eap3" />
@@ -16,6 +16,7 @@
     <!-- Loader -->
     <PackageVersion Include="Robust.Natives" Version="0.2.5"/>
     <!-- Launcher -->
+    <PackageVersion Include="Tmds.DBus.Protocol" Version="0.21.3" />
     <PackageVersion Include="Avalonia" Version="11.2.4"/>
     <PackageVersion Include="Avalonia.Desktop" Version="11.2.4"/>
     <PackageVersion Include="Avalonia.Diagnostics" Version="11.2.4"/>
