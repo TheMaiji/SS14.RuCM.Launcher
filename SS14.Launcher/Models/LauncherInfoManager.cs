@@ -1,6 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using Serilog;
 
@@ -9,7 +10,7 @@ namespace SS14.Launcher.Models;
 /// <summary>
 /// Fetches and caches information from <see cref="ConfigConstants.UrlLauncherInfo"/>.
 /// </summary>
-public sealed class LauncherInfoManager(HttpClient httpClient)
+public sealed class LauncherInfoManager(HttpClient httpClient, TimeSpan? requestTimeout = null)
 {
     private readonly Random _messageRandom = new();
     private string[]? _messages;
@@ -36,16 +37,23 @@ public sealed class LauncherInfoManager(HttpClient httpClient)
 
     private async Task LoadData()
     {
+        using var deadline = new CancellationTokenSource(requestTimeout ?? TimeSpan.FromSeconds(8));
         LauncherInfoModel? info;
         try
         {
             Log.Debug("Loading launcher info... {Url}", ConfigConstants.UrlLauncherInfo);
-            info = await ConfigConstants.UrlLauncherInfo.GetFromJsonAsync<LauncherInfoModel>(httpClient);
+            var request = ConfigConstants.UrlLauncherInfo.GetFromJsonAsync<LauncherInfoModel>(httpClient, deadline.Token);
+            info = await request.WaitAsync(deadline.Token).ConfigureAwait(false);
             if (info == null)
             {
                 Log.Warning("Launcher info response was null.");
                 return;
             }
+        }
+        catch (OperationCanceledException) when (deadline.IsCancellationRequested)
+        {
+            Log.Warning("Launcher metadata check timed out; continuing startup.");
+            return;
         }
         catch (Exception e)
         {
@@ -55,14 +63,14 @@ public sealed class LauncherInfoManager(HttpClient httpClient)
 
         // This is future-proofed to support multiple languages,
         // but for now the launcher only supports English so it'll have to do.
-        info.Messages.TryGetValue("en-US", out _messages);
+        info.Messages?.TryGetValue("en-US", out _messages);
 
-        _model = info;
+        _model = info with { BlockedVersions = info.BlockedVersions ?? [], OverrideAssets = info.OverrideAssets ?? [] };
     }
 
     public string? GetRandomMessage()
     {
-        if (_messages == null)
+        if (_messages is not { Length: > 0 })
             return null;
 
         return _messages[_messageRandom.Next(_messages.Length)];
