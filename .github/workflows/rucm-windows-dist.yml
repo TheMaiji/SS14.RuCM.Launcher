@@ -61,7 +61,7 @@ jobs:
           }
           $zip = (Resolve-Path 'release/RuCM-Launcher-1.0.0-Windows-x64.zip').Path
           $hash = (Get-FileHash $zip).Hash.ToLowerInvariant()
-          if ($hash -ne ((Get-Content release/SHA256SUMS.txt) -split 's+')[0]) { throw 'ZIP digest mismatch.' }
+          if ($hash -ne ((Get-Content release/SHA256SUMS.txt) -split ' +')[0]) { throw 'ZIP digest mismatch.' }
           $install = Join-Path $env:RUNNER_TEMP 'rucm-launcher-first-start'
           Expand-Archive -LiteralPath $zip -DestinationPath $install
           foreach ($file in 'LICENSE.txt','dotnet_x64/dotnet.exe','bin_x64/loader/SS14.Loader.dll','bin_x64/rucm_signing_key') {
@@ -79,6 +79,8 @@ jobs:
               Start-Sleep -Seconds 2
             }
             if (!$launcher -or $launcher.MainWindowHandle -eq 0 -or !$launcher.Responding) {
+              Get-ChildItem "$state/logs" -Filter 'launcher-*.log' -ErrorAction SilentlyContinue |
+                ForEach-Object { Get-Content -LiteralPath $_.FullName -Tail 30 }
               throw 'The launcher did not open a responsive window.'
             }
             $runtime = $launcher.Modules | Where-Object ModuleName -eq 'coreclr.dll'
