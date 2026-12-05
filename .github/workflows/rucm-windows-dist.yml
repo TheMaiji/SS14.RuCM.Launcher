@@ -29,6 +29,8 @@ jobs:
         run: |
           python -B publish.py windows --x64-only
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -B -c "from zipfile import ZipFile; z = ZipFile('SS14.Launcher_Windows.zip', 'a'); z.write('LICENSE.txt', 'LICENSE.txt'); z.close()"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Path release
           $asset = 'RuCM-Launcher-1.0.0-Windows-x64.zip'
           Move-Item SS14.Launcher_Windows.zip "release/$asset"
@@ -53,13 +55,16 @@ jobs:
         shell: pwsh
         run: |
           $state = Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'RuCM/launcher'
-          if (Test-Path -LiteralPath $state) { throw "Profile already has launcher data: $state" }
+          $localState = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'RuCM/launcher'
+          if ((Test-Path -LiteralPath $state) -or (Test-Path -LiteralPath $localState)) {
+            throw 'Profile already has launcher data.'
+          }
           $zip = (Resolve-Path 'release/RuCM-Launcher-1.0.0-Windows-x64.zip').Path
           $hash = (Get-FileHash $zip).Hash.ToLowerInvariant()
           if ($hash -ne ((Get-Content release/SHA256SUMS.txt) -split 's+')[0]) { throw 'ZIP digest mismatch.' }
           $install = Join-Path $env:RUNNER_TEMP 'rucm-launcher-first-start'
           Expand-Archive -LiteralPath $zip -DestinationPath $install
-          foreach ($file in 'dotnet_x64/dotnet.exe','bin_x64/loader/SS14.Loader.dll','bin_x64/rucm_signing_key') {
+          foreach ($file in 'LICENSE.txt','dotnet_x64/dotnet.exe','bin_x64/loader/SS14.Loader.dll','bin_x64/rucm_signing_key') {
             if (!(Test-Path -LiteralPath (Join-Path $install $file) -PathType Leaf)) { throw "Package lacks $file" }
           }
           $launcherExe = Join-Path $install 'bin_x64/SS14.Launcher.exe'
