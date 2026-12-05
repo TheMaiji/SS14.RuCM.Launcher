@@ -39,3 +39,52 @@ jobs:
           name: rucm-launcher-windows-x64
           path: release/
           if-no-files-found: error
+
+  first-start:
+    runs-on: windows-2025
+    needs: package
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: rucm-launcher-windows-x64
+          path: release
+      - name: Start the ZIP on a clean Windows user profile
+        shell: pwsh
+        run: |
+          $state = Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'RuCM/launcher'
+          if (Test-Path -LiteralPath $state) { throw "Profile already has launcher data: $state" }
+          $zip = (Resolve-Path 'release/RuCM-Launcher-1.0.0-Windows-x64.zip').Path
+          $hash = (Get-FileHash $zip).Hash.ToLowerInvariant()
+          if ($hash -ne ((Get-Content release/SHA256SUMS.txt) -split 's+')[0]) { throw 'ZIP digest mismatch.' }
+          $install = Join-Path $env:RUNNER_TEMP 'rucm-launcher-first-start'
+          Expand-Archive -LiteralPath $zip -DestinationPath $install
+          foreach ($file in 'dotnet_x64/dotnet.exe','bin_x64/loader/SS14.Loader.dll','bin_x64/rucm_signing_key') {
+            if (!(Test-Path -LiteralPath (Join-Path $install $file) -PathType Leaf)) { throw "Package lacks $file" }
+          }
+          $launcherExe = Join-Path $install 'bin_x64/SS14.Launcher.exe'
+          $launcher = $null
+          try {
+            Start-Process -FilePath (Join-Path $install 'Space Station 14 Launcher.exe') -WorkingDirectory $install
+            $deadline = (Get-Date).AddSeconds(65)
+            while ((Get-Date) -lt $deadline) {
+              $launcher = Get-Process -Name SS14.Launcher -ErrorAction SilentlyContinue |
+                Where-Object Path -eq $launcherExe | Select-Object -First 1
+              if ($launcher -and $launcher.MainWindowHandle -ne 0 -and $launcher.Responding) { break }
+              Start-Sleep -Seconds 2
+            }
+            if (!$launcher -or $launcher.MainWindowHandle -eq 0 -or !$launcher.Responding) {
+              throw 'The launcher did not open a responsive window.'
+            }
+            $runtime = $launcher.Modules | Where-Object ModuleName -eq 'coreclr.dll'
+            $runtimeTree = Join-Path $install 'dotnet_x64'
+            if (!$runtime -or !$runtime.FileName.StartsWith("$runtimeTree\", [StringComparison]::OrdinalIgnoreCase)) {
+              throw 'The launcher did not load the bundled CoreCLR.'
+            }
+            if (!(Get-ChildItem "$state/logs" -Filter 'launcher-*.log' -ErrorAction SilentlyContinue)) {
+              throw 'The launcher did not create its first-run log.'
+            }
+            "First launch verified: $($launcher.MainWindowTitle); bundled CLR: $($runtime.FileName); ZIP SHA-256: $hash"
+          } finally {
+            if ($launcher -and !$launcher.HasExited) { Stop-Process -Id $launcher.Id }
+          }
