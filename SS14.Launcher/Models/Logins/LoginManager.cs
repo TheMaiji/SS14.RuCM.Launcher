@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using DynamicData;
@@ -169,12 +170,25 @@ public sealed class LoginManager : ObservableObject
 
     private async Task UpdateSingleAccountStatus(ActiveLoginData data)
     {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+        try
+        {
+            await UpdateAccountStatusAsync(data, deadline.Token);
+        }
+        catch (OperationCanceledException) when (deadline.IsCancellationRequested)
+        {
+            throw new AuthApiException("SS14 account verification timed out.");
+        }
+    }
+
+    private async Task UpdateAccountStatusAsync(ActiveLoginData data, CancellationToken cancel)
+    {
         if (data.LoginInfo.Token.ShouldRefresh())
         {
             Log.Debug("Refreshing token for {login}", data.LoginInfo);
             // If we need to refresh the token anyways we'll just
             // implicitly do the "is it still valid" with the refresh request.
-            var newTokenHopefully = await _authApi.RefreshTokenAsync(data.LoginInfo.Token.Token);
+            var newTokenHopefully = await _authApi.RefreshTokenAsync(data.LoginInfo.Token.Token, cancel).WaitAsync(cancel);
             if (newTokenHopefully == null)
             {
                 // Token expired or whatever?
@@ -190,7 +204,7 @@ public sealed class LoginManager : ObservableObject
         }
         else if (data.Status == AccountLoginStatus.Unsure)
         {
-            var valid = await _authApi.CheckTokenAsync(data.LoginInfo.Token.Token);
+            var valid = await _authApi.CheckTokenAsync(data.LoginInfo.Token.Token, cancel).WaitAsync(cancel);
             Log.Debug("Token for {login} still valid? {valid}", data.LoginInfo, valid);
             data.SetStatus(valid ? AccountLoginStatus.Available : AccountLoginStatus.Expired);
         }

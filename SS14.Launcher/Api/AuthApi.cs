@@ -6,6 +6,7 @@ using System.Net.Http.Json;
 using System.Runtime.Serialization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 using System.Threading.Tasks;
 using Serilog;
 using SS14.Launcher.Models;
@@ -175,7 +176,7 @@ public sealed class AuthApi
     /// <exception cref="AuthApiException">
     ///     Thrown if an unexpected error occured.
     /// </exception>
-    public async Task<LoginToken?> RefreshTokenAsync(string token)
+    public async Task<LoginToken?> RefreshTokenAsync(string token, CancellationToken cancel = default)
     {
         try
         {
@@ -183,7 +184,7 @@ public sealed class AuthApi
 
             var authUrl = ConfigConstants.AuthUrl + "api/auth/refresh";
 
-            using var resp = await _httpClient.PostAsJsonAsync(authUrl, request);
+            using var resp = await _httpClient.PostAsJsonAsync(authUrl, request, cancel).ConfigureAwait(false);
 
             if (resp.IsSuccessStatusCode)
             {
@@ -252,7 +253,7 @@ public sealed class AuthApi
     /// <exception cref="AuthApiException">
     ///     Thrown if an unexpected error occured.
     /// </exception>
-    public async Task<bool> CheckTokenAsync(string token)
+    public async Task<bool> CheckTokenAsync(string token, CancellationToken cancel = default)
     {
         try
         {
@@ -263,7 +264,7 @@ public sealed class AuthApi
                 var requestMessage = new HttpRequestMessage(HttpMethod.Get, url);
                 requestMessage.Headers.Authorization = new AuthenticationHeaderValue("SS14Auth", token);
                 return requestMessage;
-            });
+            }, cancel).ConfigureAwait(false);
 
             if (resp.IsSuccessStatusCode)
             {

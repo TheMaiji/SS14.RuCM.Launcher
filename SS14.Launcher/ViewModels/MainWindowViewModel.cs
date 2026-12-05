@@ -173,12 +173,20 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IErrorOverlayOw
         BusyTask = _loc.GetString("main-window-busy-checking-update");
         await CheckLauncherUpdate();
         BusyTask = _loc.GetString("main-window-busy-checking-login-status");
-        await CheckAccounts();
-        BusyTask = null;
+        try
+        {
+            await CheckAccounts();
+        }
+        finally
+        {
+            BusyTask = null;
+        }
 
         if (_cfg.SelectedLoginId is { } g && _loginMgr.Logins.TryLookup(g, out var login))
         {
-            TrySwitchToAccount(login);
+            // Leave an unverified account available for a deliberate retry in the account menu.
+            if (login.Status != AccountLoginStatus.Unsure)
+                TrySwitchToAccount(login);
         }
 
         // We should now start reacting to commands.
@@ -330,7 +338,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IErrorOverlayOw
             OverlayViewModel = new AuthErrorsOverlayViewModel(this, _loc.GetString("main-window-error-connecting-auth-server"),
                 new[]
                 {
-                    e.InnerException?.Message ?? _loc.GetString("main-window-error-unknown")
+                    e.InnerException?.Message ?? e.Message
                 });
         }
         finally
