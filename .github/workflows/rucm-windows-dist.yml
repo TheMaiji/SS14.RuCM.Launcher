@@ -1,0 +1,41 @@
+name: RuCM Windows x64 distribution
+
+on:
+  push:
+    branches: [codex/rucm-launcher-public-release]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - name: Test launcher
+        run: dotnet test SS14.Launcher.Tests -c Release
+      - name: Package Windows x64
+        shell: pwsh
+        run: |
+          python -B publish.py windows --x64-only
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Path release
+          $asset = 'RuCM-Launcher-1.0.0-Windows-x64.zip'
+          Move-Item SS14.Launcher_Windows.zip "release/$asset"
+          $sha = (Get-FileHash "release/$asset").Hash.ToLowerInvariant()
+          "$sha  $asset" | Set-Content release/SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rucm-launcher-windows-x64
+          path: release/
+          if-no-files-found: error
