@@ -13,7 +13,7 @@
   </Design.DataContext>
   <ContentControl Classes="OverlayBox">
     <Panel>
-      <StackPanel Orientation="Vertical" Width="480" Margin="8 4" IsVisible="{Binding !IsAskingPrivacyPolicy}">
+      <StackPanel Classes="ConnectCard" Classes.Failed="{Binding IsErrored}" Orientation="Vertical" Width="480" Margin="8 4" IsVisible="{Binding !IsAskingPrivacyPolicy}">
         <TextBlock HorizontalAlignment="Left" Classes="Caption" Text="{Binding TitleText}" />
 
         <!-- Current stage, with "n / 6" on the right. -->

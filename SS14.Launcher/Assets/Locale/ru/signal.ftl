@@ -60,3 +60,5 @@ signal-servers-replay = Открыть повтор
 
 signal-window-title = SIGNAL — лаунчер RuCM
 signal-servers-direct = Прямое подключение
+
+signal-dev-desc = Настройки для разработчиков движка и лаунчера. Есть только в отладочных сборках.

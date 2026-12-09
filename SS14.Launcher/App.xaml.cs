@@ -72,6 +72,10 @@ public class App : Application
     {
         foreach (var (name, data) in obj.Files)
         {
+            // SIGNAL: the official hub ships SS14-branded window icons; RuCM keeps its own.
+            if (name == "WindowIcon")
+                continue;
+
             if (!AssetDefs.TryGetValue(name, out var def))
             {
                 Log.Warning("Unable to find asset def for asset: '{AssetName}'", name);

@@ -14,10 +14,10 @@
 
   <!-- SIGNAL sign-in: wordmark on the left, a single card on the right side of it. -->
   <StackPanel Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="56 0 0 0">
-    <TextBlock Text="SIGNAL" FontSize="64" FontWeight="Bold" />
-    <TextBlock Classes="SubText" FontSize="17" Text="{loc:Loc signal-home-subtitle}" Margin="2 8 0 30" />
+    <TextBlock Classes="Up0" Text="SIGNAL" FontSize="64" FontWeight="Bold" Padding="0 0 0 4" />
+    <TextBlock Classes="SubText Up1" FontSize="17" Text="{loc:Loc signal-home-subtitle}" Margin="2 8 0 30" />
 
-    <Border Width="400" Padding="26" CornerRadius="16" Background="#E615181A"
+    <Border Classes="Up2" Width="400" Padding="26" CornerRadius="16" Background="#E615181A"
             BorderBrush="#23272A" BorderThickness="1">
       <StackPanel Spacing="10">
         <TextBlock FontSize="20" FontWeight="Bold" Text="{loc:Loc login-login-title}" Margin="0 0 0 6" />

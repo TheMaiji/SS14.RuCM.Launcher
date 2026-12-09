@@ -1,6 +1,35 @@
 <Styles xmlns="https://github.com/avaloniaui"
+        xmlns:views="clr-namespace:SS14.Launcher.Views"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+  <!-- Every plain button is the mockup's outlined secondary button (.gh). -->
+  <Style Selector="Button">
+    <Setter Property="Background" Value="#80141719" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
+    <Setter Property="BorderBrush" Value="#2C3134" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button /template/ views|AngleBox">
+    <Setter Property="StrokeThickness" Value="1" />
+  </Style>
+  <Style Selector="Button:pointerover">
+    <Setter Property="Background" Value="#1B1F21" />
+    <Setter Property="BorderBrush" Value="#4A5054" />
+  </Style>
+  <Style Selector="Button:pressed">
+    <Setter Property="Background" Value="#1B1F21" />
+  </Style>
+  <Style Selector="Button:disabled">
+    <Setter Property="Opacity" Value="0.5" />
+  </Style>
+  <!-- Text-like buttons have no outline. -->
+  <Style Selector="Button.TextLink, Button.Link, Button.NavLink, Button.Star, Button.EngineChip, Button.Chip, Button.InfoButton">
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.TextLink:pointerover, Button.Link:pointerover, Button.NavLink:pointerover, Button.Star:pointerover, Button.EngineChip:pointerover, Button.Chip:pointerover, Button.InfoButton:pointerover">
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
 
   <!-- Headings keep their old class names; SIGNAL draws them in plain text color. -->
   <Style Selector="TextBlock.NanoHeading">
@@ -141,17 +170,28 @@
   <Style Selector="Button.Primary">
     <Setter Property="Background" Value="{DynamicResource ThemeAccentBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource ThemeAccentForegroundBrush}" />
+    <Setter Property="BorderBrush" Value="{x:Null}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="Padding" Value="6 8" />
+    <Setter Property="Cursor" Value="Hand" />
+    <!-- mockup .pri: 0 10px 32px -10px rgba(91,155,255,.6) -->
+    <Setter Property="Effect">
+      <DropShadowEffect OffsetX="0" OffsetY="8" BlurRadius="24" Color="#665B9BFF" />
+    </Setter>
   </Style>
+  <!-- mockup .pri:hover: lighter fill, stronger glow -->
   <Style Selector="Button.Primary:pointerover">
     <Setter Property="Background" Value="{DynamicResource ThemeAccentHoverBrush}" />
+    <Setter Property="Effect">
+      <DropShadowEffect OffsetX="0" OffsetY="12" BlurRadius="36" Color="#AA5B9BFF" />
+    </Setter>
   </Style>
   <Style Selector="Button.Primary:pressed">
-    <Setter Property="Background" Value="{DynamicResource ThemeAccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource ThemeAccentHoverBrush}" />
   </Style>
   <Style Selector="Button.Primary:disabled">
     <Setter Property="Opacity" Value="0.45" />
+    <Setter Property="Effect" Value="{x:Null}" />
   </Style>
   <Style Selector="Button.Big">
     <Setter Property="FontSize" Value="18" />
@@ -161,18 +201,12 @@
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
 
-  <!-- Big "Play" button on the home card, with a soft accent glow. -->
+  <!-- Big "Play" button on the home card. Glow comes from Button.Primary. -->
   <Style Selector="Button.Play">
     <Setter Property="Height" Value="64" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
-    <Setter Property="Effect">
-      <DropShadowEffect OffsetX="0" OffsetY="10" BlurRadius="32" Color="#995B9BFF" />
-    </Setter>
-  </Style>
-  <Style Selector="Button.Play:disabled">
-    <Setter Property="Effect" Value="{x:Null}" />
   </Style>
 
   <Style Selector="Button.EngineChip">
@@ -292,14 +326,8 @@
     <Setter Property="Opacity" Value="0.5" />
   </Style>
 
-  <!-- Outlined secondary button (mockup "gh"). -->
   <Style Selector="Button.Ghost">
     <Setter Property="Background" Value="#80141719" />
-    <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
-    <Setter Property="Cursor" Value="Hand" />
-  </Style>
-  <Style Selector="Button.Ghost:pointerover">
-    <Setter Property="Background" Value="#1B1F21" />
   </Style>
 
   <!-- Pill toggle (server filter tabs). -->
@@ -434,5 +462,144 @@
         </KeyFrame>
       </Animation>
     </Style.Animations>
+  </Style>
+  <!-- ===== Dropdown (sort, any ComboBox) ===== -->
+  <Style Selector="ComboBox">
+    <Setter Property="Background" Value="#E616191B" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThemeLineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="12 0 8 0" />
+    <Setter Property="MinHeight" Value="42" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <Border Name="border" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}">
+            <Grid ColumnDefinitions="*,Auto">
+              <ContentControl Grid.Column="0" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"
+                              Content="{TemplateBinding SelectionBoxItem}"
+                              ContentTemplate="{TemplateBinding ItemTemplate}" />
+              <Path Name="chevron" Grid.Column="1" Margin="4 0 12 0" Width="10" Height="6" Stretch="Uniform"
+                    Data="M0,0 L5,5 L10,0" StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round"
+                    Stroke="{DynamicResource ThemeSubTextBrush}" VerticalAlignment="Center"
+                    RenderTransformOrigin="50%,50%" />
+            </Grid>
+          </Border>
+          <Popup Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
+                 MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}"
+                 MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                 Placement="BottomEdgeAlignedLeft" VerticalOffset="6"
+                 IsLightDismissEnabled="True" InheritsTransform="True">
+            <Border Classes="DropPanel" Background="#15181A" BorderBrush="#2C3134" BorderThickness="1"
+                    CornerRadius="10" Padding="4">
+              <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+              </ScrollViewer>
+            </Border>
+          </Popup>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ComboBox:pointerover /template/ Border#border">
+    <Setter Property="BorderBrush" Value="#3A4045" />
+  </Style>
+  <Style Selector="ComboBox:dropdownopen /template/ Border#border">
+    <Setter Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}" />
+  </Style>
+  <Style Selector="ComboBox:dropdownopen /template/ Path#chevron">
+    <Setter Property="RenderTransform" Value="rotate(180deg)" />
+  </Style>
+  <Style Selector="ComboBoxItem">
+    <Setter Property="Padding" Value="10 8" />
+    <Setter Property="Foreground" Value="#C9CCCF" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="ComboBoxItem /template/ ContentPresenter">
+    <Setter Property="CornerRadius" Value="7" />
+  </Style>
+  <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#1D2124" />
+  </Style>
+  <Style Selector="ComboBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="#1F5B9BFF" />
+  </Style>
+  <Style Selector="ComboBoxItem:selected">
+    <Setter Property="Foreground" Value="{DynamicResource ThemeAccentHoverBrush}" />
+  </Style>
+
+  <!-- ===== Check boxes ===== -->
+  <Style Selector="CheckBox /template/ Border#border">
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="BorderBrush" Value="#3A4045" />
+    <Setter Property="BorderThickness" Value="1.5" />
+    <Setter Property="Background" Value="#16191B" />
+  </Style>
+  <Style Selector="CheckBox:pointerover /template/ Border#border">
+    <Setter Property="BorderBrush" Value="#5A6066" />
+  </Style>
+  <Style Selector="CheckBox:checked /template/ Border#border">
+    <Setter Property="Background" Value="{DynamicResource ThemeAccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}" />
+  </Style>
+  <Style Selector="CheckBox /template/ Path#checkMark">
+    <Setter Property="Fill" Value="{DynamicResource ThemeAccentForegroundBrush}" />
+  </Style>
+  <Style Selector="CheckBox:disabled">
+    <Setter Property="Opacity" Value="0.5" />
+  </Style>
+
+  <!-- ===== Toggle buttons ===== -->
+  <Style Selector="ToggleButton">
+    <Setter Property="Background" Value="#80141719" />
+    <Setter Property="Foreground" Value="#C9CCCF" />
+    <Setter Property="BorderBrush" Value="#2C3134" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="ToggleButton /template/ views|AngleBox">
+    <Setter Property="StrokeThickness" Value="1" />
+  </Style>
+  <Style Selector="ToggleButton:pointerover">
+    <Setter Property="Background" Value="#1B1F21" />
+    <Setter Property="BorderBrush" Value="#4A5054" />
+  </Style>
+  <Style Selector="ToggleButton:checked">
+    <Setter Property="Background" Value="#1F5B9BFF" />
+    <Setter Property="BorderBrush" Value="#665B9BFF" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeAccentHoverBrush}" />
+  </Style>
+
+  <!-- Filter chip: a pill toggle used in the hub filter panel. -->
+  <Style Selector="ToggleButton.FilterChip">
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="-2 0" />
+    <Setter Property="Margin" Value="0 0 6 6" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ToggleButton.FilterChip /template/ views|AngleBox">
+    <Setter Property="CornerSize" Value="16" />
+  </Style>
+
+  <Style Selector="NumericUpDown">
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="#E616191B" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThemeLineBrush}" />
+  </Style>
+  <Style Selector="NumericUpDown TextBox">
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <!-- Dialog windows (direct connect, add favorite, hubs). -->
+  <Style Selector="Window.Dialog">
+    <Setter Property="Background" Value="{DynamicResource ThemeBackgroundBrush}" />
   </Style>
 </Styles>

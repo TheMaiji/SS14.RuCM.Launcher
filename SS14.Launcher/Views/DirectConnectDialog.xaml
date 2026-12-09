@@ -3,23 +3,28 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:loc="clr-namespace:SS14.Launcher.Localization"
-        mc:Ignorable="d" d:DesignWidth="300" d:DesignHeight="100"
-        MinWidth="350" MinHeight="100"
-        Width="350" Height="100"
+        mc:Ignorable="d" d:DesignWidth="460" d:DesignHeight="230"
+        MinWidth="420" MinHeight="230"
+        Width="460" Height="230"
         x:Class="SS14.Launcher.Views.DirectConnectDialog"
+        Classes="Dialog"
         Icon="{DynamicResource WindowIcon}"
         Title="{loc:Loc direct-connect-title}"
         WindowStartupLocation="CenterOwner">
 
-  <DockPanel Margin="4">
-    <TextBlock Classes="NanoHeadingMedium" DockPanel.Dock="Top"
+  <DockPanel Margin="24 20">
+    <TextBlock DockPanel.Dock="Top" FontSize="20" FontWeight="Bold" Text="{loc:Loc direct-connect-title}" />
+    <TextBlock DockPanel.Dock="Top" Classes="SubText" FontSize="14" Margin="0 6 0 16" TextWrapping="Wrap"
                Text="{loc:Loc direct-connect-text}" />
 
-    <DockPanel DockPanel.Dock="Bottom" Margin="0 4 0 0">
-      <Button DockPanel.Dock="Right" Name="SubmitButton" Content="{loc:Loc direct-connect-connect}" IsDefault="True" Click="TrySubmit" />
-      <TextBlock Name="InvalidLabel" Text="{loc:Loc direct-connect-address-invalid}" VerticalAlignment="Center" />
+    <DockPanel DockPanel.Dock="Bottom" Margin="0 14 0 0">
+      <Button DockPanel.Dock="Right" Name="SubmitButton" Classes="Primary" MinWidth="150" Height="42"
+              HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+              Content="{loc:Loc direct-connect-connect}" IsDefault="True" Click="TrySubmit" />
+      <TextBlock Name="InvalidLabel" Text="{loc:Loc direct-connect-address-invalid}" VerticalAlignment="Center"
+                 FontSize="13" Foreground="{DynamicResource ThemeErrorBrush}" TextWrapping="Wrap" />
     </DockPanel>
 
-    <TextBox Name="AddressBox" PlaceholderText="ss14://example.com:1212" VerticalAlignment="Bottom" HorizontalAlignment="Stretch" />
+    <TextBox Name="AddressBox" PlaceholderText="ss14://example.com:1212" VerticalAlignment="Top" HorizontalAlignment="Stretch" />
   </DockPanel>
 </Window>

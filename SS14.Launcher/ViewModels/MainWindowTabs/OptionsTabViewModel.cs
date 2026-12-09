@@ -145,6 +145,7 @@ public class OptionsTabViewModel : MainWindowTabViewModel
         set
         {
             Cfg.SetCVar(CVars.Animations, value);
+            Motion.Apply(value);
             Cfg.CommitConfig();
             OnPropertyChanged();
         }

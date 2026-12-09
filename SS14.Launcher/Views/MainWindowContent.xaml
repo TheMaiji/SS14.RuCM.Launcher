@@ -15,7 +15,7 @@
   <Panel>
     <!-- Backdrop: the dropship art, dimmed, behind everything. Loaded in code-behind at reduced size. -->
     <Panel IsHitTestVisible="False" Background="{DynamicResource ThemeBackgroundBrush}">
-      <Image Name="Backdrop" Stretch="UniformToFill" Opacity="0.42"
+      <Image Name="Backdrop" Classes="Backdrop" Stretch="UniformToFill" Opacity="0.42"
              HorizontalAlignment="Right" VerticalAlignment="Center" />
       <!-- Darken the left (sidebar and text) side so content stays readable. -->
       <Panel>

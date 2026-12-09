@@ -9,7 +9,7 @@ Taken & modified from Avalonia's git repo.
     <Setter Property="Template">
       <ControlTemplate>
         <Panel>
-          <views:AngleBox Fill="{TemplateBinding Background}" />
+          <views:AngleBox Fill="{TemplateBinding Background}" Stroke="{TemplateBinding BorderBrush}" />
 
           <Panel Name="PART_Margin">
             <ContentPresenter Name="PART_ContentPresenter"

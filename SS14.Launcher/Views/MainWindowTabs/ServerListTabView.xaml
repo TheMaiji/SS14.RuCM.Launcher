@@ -56,7 +56,7 @@
     <!-- ===== Detail card ===== -->
     <Border DockPanel.Dock="Right" Width="380" Margin="28 0 0 0" CornerRadius="14" Background="#E615181A"
             IsVisible="{Binding HasSelection}">
-      <DockPanel Margin="26" DataContext="{Binding SelectedServer}">
+      <DockPanel Name="Detail" Margin="26" DataContext="{Binding SelectedServer}">
         <!-- Favorite + Play -->
         <Grid DockPanel.Dock="Bottom" ColumnDefinitions="52,*" Margin="0 16 0 0">
           <Button Grid.Column="0" Classes="Star Big" Classes.On="{Binding IsFavorite}"
@@ -149,11 +149,12 @@
       </DockPanel>
 
       <!-- Column headings -->
-      <Grid DockPanel.Dock="Top" ColumnDefinitions="40,*,80,90,96" Margin="0 0 16 6">
+      <!-- Right margin follows the list's scrollbar gutter (code-behind), so headings sit over their values. -->
+      <Grid DockPanel.Dock="Top" Name="HeaderRow" ColumnDefinitions="40,*,80,96,100" Margin="0 0 12 6">
         <TextBlock Grid.Column="1" Classes="Head" Text="{loc:Loc tab-servers-table-name}" />
-        <TextBlock Grid.Column="2" Classes="Head" Text="{loc:Loc signal-servers-col-round}" HorizontalAlignment="Right" />
-        <TextBlock Grid.Column="3" Classes="Head" Text="{loc:Loc signal-servers-col-players}" HorizontalAlignment="Right" />
-        <TextBlock Grid.Column="4" Classes="Head" Text="{loc:Loc signal-servers-col-status}" HorizontalAlignment="Right" />
+        <TextBlock Grid.Column="2" Classes="Head" Text="{loc:Loc signal-servers-col-round}" HorizontalAlignment="Center" />
+        <TextBlock Grid.Column="3" Classes="Head" Text="{loc:Loc signal-servers-col-players}" HorizontalAlignment="Center" />
+        <TextBlock Grid.Column="4" Classes="Head" Text="{loc:Loc signal-servers-col-status}" HorizontalAlignment="Center" />
       </Grid>
 
       <!-- Hub filters, as in the official launcher (All only) -->
@@ -169,13 +170,13 @@
       </Border>
 
       <Panel>
-        <ListBox Classes="ServerRows" ItemsSource="{Binding SearchedServers}"
+        <ListBox Name="Rows" Classes="ServerRows" ItemsSource="{Binding SearchedServers}"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                  SelectedItem="{Binding SelectedServer, Mode=TwoWay}"
                  DoubleTapped="RowDoubleTapped">
           <ListBox.ItemTemplate>
             <DataTemplate DataType="mainWindowTabs:ServerEntryViewModel">
-              <Grid ColumnDefinitions="40,*,80,90,96" Margin="0 0 16 0" Background="Transparent">
+              <Grid ColumnDefinitions="40,*,80,96,100" Margin="0 0 12 0" Background="Transparent">
                 <Button Grid.Column="0" Classes="Star" Classes.On="{Binding IsFavorite}" Margin="4 0 0 0"
                         Command="{Binding FavoriteButtonCommand}"
                         ToolTip.Tip="{loc:Loc signal-servers-favorite-tip}">
@@ -190,17 +191,17 @@
                   <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
 
-                <Panel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding HaveData}">
+                <Panel Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding HaveData}">
                   <controls:TimerTextCell Value="{Binding RoundStartTime}"
                                           IsVisible="{Binding RoundStatusString, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
                   <TextBlock Classes="SubText" FontSize="14" Text="{Binding RoundStatusString}"
                              IsVisible="{Binding RoundStatusString, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                 </Panel>
 
-                <TextBlock Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center"
+                <TextBlock Grid.Column="3" HorizontalAlignment="Center" VerticalAlignment="Center"
                            Foreground="#C9CCCF" Text="{Binding PlayerCountString}" IsVisible="{Binding HaveData}" />
 
-                <Panel Grid.Column="4" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Panel Grid.Column="4" HorizontalAlignment="Center" VerticalAlignment="Center">
                   <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding HaveData}">
                     <Ellipse Width="7" Height="7" Fill="{DynamicResource ThemeOnlineBrush}" VerticalAlignment="Center" />
                     <TextBlock Classes="SubText" FontSize="14" Text="{loc:Loc signal-servers-online}" />

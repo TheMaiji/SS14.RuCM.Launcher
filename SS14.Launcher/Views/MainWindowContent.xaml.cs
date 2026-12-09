@@ -19,23 +19,12 @@ namespace SS14.Launcher.Views;
 
 public sealed partial class MainWindowContent : UserControl
 {
-    // Short fade when switching pages. Opacity only, so it stays cheap.
-    private static readonly Animation PageFade = new()
-    {
-        Duration = TimeSpan.FromMilliseconds(180),
-        Easing = new CubicEaseOut(),
-        Children =
-        {
-            new KeyFrame { Cue = new Cue(0), Setters = { new Setter(OpacityProperty, 0.0) } },
-            new KeyFrame { Cue = new Cue(1), Setters = { new Setter(OpacityProperty, 1.0) } },
-        }
-    };
-
     private MainWindowViewModel? _viewModel;
 
     public MainWindowContent()
     {
         InitializeComponent();
+        Motion.Apply(Locator.Current.GetRequiredService<DataManager>().GetCVar(CVars.Animations));
         LoadBackdrop();
     }
 
@@ -83,8 +72,6 @@ public sealed partial class MainWindowContent : UserControl
         if (e.PropertyName != nameof(MainWindowViewModel.SelectedTab))
             return;
 
-        var cfg = Locator.Current.GetRequiredService<DataManager>();
-        if (cfg.GetCVar(CVars.Animations))
-            PageFade.RunAsync(PageHost);
+        Motion.PlayEnter(PageHost);
     }
 }

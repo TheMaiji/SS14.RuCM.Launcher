@@ -9,7 +9,6 @@
 
   <Application.Styles>
     <StyleInclude Source="avares://Avalonia.Themes.Simple/SimpleTheme.xaml" />
-    <StyleInclude Source="/Theme/Theme.xaml" />
     <StyleInclude Source="/Theme/ThemeResources.xaml" />
     <StyleInclude Source="/Theme/ThemeAngleBox.xaml" />
     <StyleInclude Source="/Theme/ThemeTabControl.xaml" />
@@ -28,5 +27,7 @@
     <StyleInclude Source="/Theme/ThemeIconLabel.xaml" />
     <StyleInclude Source="/Theme/ThemeRandomMessage.xaml" />
     <StyleInclude Source="/Theme/ThemeTimerTextCell.xaml" />
+    <!-- SIGNAL styles last, so they take precedence over the base control styles above. -->
+    <StyleInclude Source="/Theme/Theme.xaml" />
   </Application.Styles>
 </Application>

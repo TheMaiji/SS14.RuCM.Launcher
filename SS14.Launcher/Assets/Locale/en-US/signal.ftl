@@ -60,3 +60,5 @@ signal-servers-replay = Open replay
 
 signal-window-title = SIGNAL — RuCM launcher
 signal-servers-direct = Direct connect
+
+signal-dev-desc = Options for engine and launcher developers. Only present in development builds.

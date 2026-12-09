@@ -4,26 +4,45 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:mainWindowTabs="clr-namespace:SS14.Launcher.ViewModels.MainWindowTabs"
              xmlns:loc="clr-namespace:SS14.Launcher.Localization"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
              x:Class="SS14.Launcher.Views.MainWindowTabs.DevelopmentTabView"
              x:DataType="mainWindowTabs:DevelopmentTabViewModel">
   <Design.DataContext>
     <mainWindowTabs:DevelopmentTabViewModel />
   </Design.DataContext>
 
-  <StackPanel Orientation="Vertical">
-    <CheckBox VerticalAlignment="Center" Margin="4" IsChecked="{Binding DisableSigning}" Content="{loc:Loc tab-development-disable-signing}" />
-    <TextBlock VerticalAlignment="Center" TextWrapping="Wrap"
-               Text="{loc:Loc tab-development-disable-signing-desc}"
-               Margin="8" />
+  <UserControl.Styles>
+    <Style Selector="TextBlock.Desc">
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Foreground" Value="{DynamicResource ThemeSubTextBrush}" />
+      <Setter Property="Margin" Value="30 4 0 0" />
+    </Style>
+  </UserControl.Styles>
 
-    <Grid ColumnDefinitions="Auto,*">
-      <CheckBox VerticalAlignment="Center" Margin="4" IsChecked="{Binding EngineOverrideEnabled}" Content="{loc:Loc tab-development-enable-engine-override}" />
-      <TextBox Grid.Column="1" Text="{Binding EngineOverridePath}" />
+  <!-- Developer options (DEVELOPMENT builds only). Same look as the settings page. -->
+  <StackPanel Orientation="Vertical" Spacing="12" MaxWidth="720" HorizontalAlignment="Left">
+    <StackPanel Orientation="Horizontal" Spacing="12" Margin="4 4 0 6">
+      <TextBlock Classes="PageTitle" Text="{Binding Name}" VerticalAlignment="Center" />
+      <Border Classes="Badge Experimental"><TextBlock Text="DEV" /></Border>
+    </StackPanel>
+    <TextBlock Classes="SubText" FontSize="14" TextWrapping="Wrap" Margin="4 0 0 8"
+               Text="{loc:Loc signal-dev-desc}" />
 
-    </Grid>
-    <TextBlock VerticalAlignment="Center" TextWrapping="Wrap"
-               Text="{loc:Loc tab-development-enable-engine-override-desc}"
-               Margin="8" />
+    <Border Classes="Card">
+      <StackPanel>
+        <CheckBox IsChecked="{Binding DisableSigning}" Content="{loc:Loc tab-development-disable-signing}" />
+        <TextBlock Classes="Desc" Text="{loc:Loc tab-development-disable-signing-desc}" />
+      </StackPanel>
+    </Border>
+
+    <Border Classes="Card">
+      <StackPanel Spacing="10">
+        <CheckBox IsChecked="{Binding EngineOverrideEnabled}" Content="{loc:Loc tab-development-enable-engine-override}" />
+        <TextBox Text="{Binding EngineOverridePath}" Margin="30 0 0 0" IsEnabled="{Binding EngineOverrideEnabled}"
+                 PlaceholderText="C:\path\to\RobustToolbox\release" />
+        <TextBlock Classes="Desc" Margin="30 0 0 0" Text="{loc:Loc tab-development-enable-engine-override-desc}" />
+      </StackPanel>
+    </Border>
   </StackPanel>
 </UserControl>

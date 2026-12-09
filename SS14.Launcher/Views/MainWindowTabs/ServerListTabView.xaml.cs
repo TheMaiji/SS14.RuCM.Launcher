@@ -1,3 +1,6 @@
+using SS14.Launcher.Utility;
+using System;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -15,6 +18,22 @@ public partial class ServerListTabView : UserControl
     public ServerListTabView()
     {
         InitializeComponent();
+        Rows.LayoutUpdated += (_, _) => AlignHeader();
+        Detail.DataContextChanged += (_, _) => Motion.PlayEnter(Detail);
+    }
+
+    // Rows lose the vertical scrollbar's width; give the heading row the same right margin
+    // so "Round / Players / Status" stay centred over their columns.
+    private void AlignHeader()
+    {
+        var viewer = Rows.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
+        if (viewer == null)
+            return;
+
+        var gutter = Math.Max(0, viewer.Bounds.Width - viewer.Viewport.Width);
+        var margin = new Thickness(0, 0, 12 + gutter, 6);
+        if (HeaderRow.Margin != margin)
+            HeaderRow.Margin = margin;
     }
 
     // Double-clicking a row joins the server, like in the mockup.
