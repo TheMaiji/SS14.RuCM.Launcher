@@ -49,36 +49,30 @@ public class AngleBox : Shape
 
     protected override Geometry CreateDefiningGeometry()
     {
+        // SIGNAL: plain rounded corners instead of cut ones. An "open" side keeps square corners
+        // so that buttons placed side by side still read as one segmented group.
         var style = SideStyle;
+        var b = Bounds;
+        var r = Math.Max(0, Math.Min(CornerSize, Math.Min(b.Width, b.Height) / 2));
+        var left = (style & AngleBoxSideStyle.OpenLeft) == 0 ? r : 0;
+        var right = (style & AngleBoxSideStyle.OpenRight) == 0 ? r : 0;
 
         var geometry = new PathGeometry();
         var context = new PathGeometryContext(geometry);
 
-        var c = CornerSize;
-        var b = Bounds;
-
-        context.BeginFigure(new(0, 0), isFilled: true);
-        if ((style & AngleBoxSideStyle.OpenRight) != 0)
-        {
-            context.LineTo(new(b.Width, 0));
-        }
-        else
-        {
-            context.LineTo(new(b.Width-c, 0));
-            context.LineTo(new(b.Width, c));
-        }
-
-        context.LineTo(new(b.Width, b.Height));
-
-        if ((style & AngleBoxSideStyle.OpenLeft) != 0)
-        {
-            context.LineTo(new(0, b.Height));
-        }
-        else
-        {
-            context.LineTo(new(c, b.Height));
-            context.LineTo(new(0, b.Height-c));
-        }
+        context.BeginFigure(new(left, 0), isFilled: true);
+        context.LineTo(new(b.Width - right, 0));
+        if (right > 0)
+            context.ArcTo(new(b.Width, right), new Size(right, right), 0, false, SweepDirection.Clockwise);
+        context.LineTo(new(b.Width, b.Height - right));
+        if (right > 0)
+            context.ArcTo(new(b.Width - right, b.Height), new Size(right, right), 0, false, SweepDirection.Clockwise);
+        context.LineTo(new(left, b.Height));
+        if (left > 0)
+            context.ArcTo(new(0, b.Height - left), new Size(left, left), 0, false, SweepDirection.Clockwise);
+        context.LineTo(new(0, left));
+        if (left > 0)
+            context.ArcTo(new(left, 0), new Size(left, left), 0, false, SweepDirection.Clockwise);
 
         context.EndFigure(isClosed: true);
 

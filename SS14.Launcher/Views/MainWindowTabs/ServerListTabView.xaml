@@ -19,7 +19,9 @@
   </UserControl.Styles>
 
   <DockPanel LastChildFill="True">
-    <DockPanel DockPanel.Dock="Bottom" Margin="4 4 4 0" Height="32">
+    <TextBlock DockPanel.Dock="Top" Classes="PageTitle" Text="{loc:Loc tab-servers-title}" Margin="4 4 4 14" />
+
+    <DockPanel DockPanel.Dock="Bottom" Margin="4 8 4 0" Height="34">
       <Button DockPanel.Dock="Right" Command="{Binding RefreshPressed}"
               IsEnabled="{Binding RefreshEnabled}"
               Classes="OpenLeft" ToolTip.Tip="{loc:Loc tab-servers-refresh}">

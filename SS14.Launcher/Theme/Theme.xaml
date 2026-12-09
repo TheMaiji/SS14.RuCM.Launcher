@@ -2,21 +2,22 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
+  <!-- Headings keep their old class names; SIGNAL draws them in plain text color. -->
   <Style Selector="TextBlock.NanoHeading">
-    <Setter Property="Foreground" Value="{DynamicResource ThemeNanoGoldBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
     <Setter Property="FontWeight" Value="Bold" />
-    <Setter Property="FontSize" Value="30" />
+    <Setter Property="FontSize" Value="28" />
   </Style>
 
   <Style Selector="TextBlock.NanoHeadingMedium">
-    <Setter Property="Foreground" Value="{DynamicResource ThemeNanoGoldBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="FontSize" Value="20" />
   </Style>
 
   <Style Selector="TextBlock.NanoHeadingSmall">
-    <Setter Property="Foreground" Value="{DynamicResource ThemeNanoGoldBrush}" />
-    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="FontSize" Value="15" />
   </Style>
 
@@ -25,7 +26,8 @@
   </Style>
 
   <Style Selector="Window">
-    <Setter Property="FontFamily" Value="/Assets/Fonts/noto_sans/*.ttf#Noto Sans" />
+    <!-- Emoji fonts follow so server names like "🪖 RuCM" render their icons. -->
+    <Setter Property="FontFamily" Value="/Assets/Fonts/noto_sans/*.ttf#Noto Sans, Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji" />
   </Style>
 
   <Style Selector="Panel.GoldLineHorizontal">
@@ -38,9 +40,7 @@
   </Style>
 
   <Style Selector="Panel.ScrollViewerSep">
-    <Setter Property="Background">
-      <SolidColorBrush Color="#2e2e35" />
-    </Setter>
+    <Setter Property="Background" Value="{DynamicResource ThemeLineBrush}" />
     <Setter Property="MinHeight" Value="1" />
   </Style>
 
@@ -74,5 +74,206 @@
   </Style>
   <Style Selector=".WindowsTitlebarColorActive :is(Control).MainWindowHeader">
     <Setter Property="Margin" Value="4, 0, 0, 0" />
+  </Style>
+
+  <!-- ===== SIGNAL components ===== -->
+
+  <Style Selector="TextBlock.PageTitle">
+    <Setter Property="FontSize" Value="22" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
+  </Style>
+
+  <Style Selector="TextBlock.Wordmark">
+    <Setter Property="FontSize" Value="44" />
+    <Setter Property="FontWeight" Value="ExtraBold" />
+    <Setter Property="LetterSpacing" Value="2" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
+  </Style>
+
+  <Style Selector="TextBlock.Caption">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundMutedBrush}" />
+  </Style>
+
+  <Style Selector="TextBlock.SectionTitle">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundMutedBrush}" />
+    <Setter Property="Margin" Value="0 18 0 8" />
+  </Style>
+
+  <Style Selector="Border.Card">
+    <Setter Property="Background" Value="{DynamicResource ThemeSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThemeLineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="18" />
+  </Style>
+
+  <Style Selector="Border.Badge">
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="7 2" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="#1A5B9BFF" />
+  </Style>
+  <Style Selector="Border.Badge > TextBlock">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="0.5" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeAccentBrush}" />
+  </Style>
+  <Style Selector="Border.Badge.Offline">
+    <Setter Property="Background" Value="#1FEF6A55" />
+  </Style>
+  <Style Selector="Border.Badge.Offline > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource ThemeErrorBrush}" />
+  </Style>
+  <Style Selector="Border.Badge.Experimental">
+    <Setter Property="Background" Value="#1FB48CFF" />
+  </Style>
+  <Style Selector="Border.Badge.Experimental > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource ThemeExperimentalBrush}" />
+  </Style>
+
+  <!-- Main call to action: the only filled accent control on a screen. -->
+  <Style Selector="Button.Primary">
+    <Setter Property="Background" Value="{DynamicResource ThemeAccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeAccentForegroundBrush}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Padding" Value="6 8" />
+  </Style>
+  <Style Selector="Button.Primary:pointerover">
+    <Setter Property="Background" Value="{DynamicResource ThemeAccentHoverBrush}" />
+  </Style>
+  <Style Selector="Button.Primary:pressed">
+    <Setter Property="Background" Value="{DynamicResource ThemeAccentBrush}" />
+  </Style>
+  <Style Selector="Button.Primary:disabled">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+  <Style Selector="Button.Big">
+    <Setter Property="FontSize" Value="18" />
+    <Setter Property="MinHeight" Value="48" />
+    <Setter Property="MinWidth" Value="180" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <!-- Text-only link button. -->
+  <Style Selector="Button.Link">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeAccentBrush}" />
+    <Setter Property="Padding" Value="6 4" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.Link:pointerover">
+    <Setter Property="Background" Value="#145B9BFF" />
+  </Style>
+  <Style Selector="Button.Link:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundMutedBrush}" />
+  </Style>
+
+  <Style Selector="Button.Chip">
+    <Setter Property="Background" Value="#1A5B9BFF" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeAccentBrush}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Padding" Value="8 3" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.Chip.Experimental">
+    <Setter Property="Background" Value="#1FB48CFF" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeExperimentalBrush}" />
+  </Style>
+
+  <!-- Sidebar navigation. -->
+  <Style Selector="ListBox.SideNav">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="ListBox.SideNav > ListBoxItem">
+    <Setter Property="Padding" Value="12 9" />
+    <Setter Property="Margin" Value="0 1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeSubTextBrush}" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="ListBox.SideNav > ListBoxItem /template/ ContentPresenter">
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+  <Style Selector="ListBox.SideNav > ListBoxItem:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ThemeTabItemHoveredBrush}" />
+  </Style>
+  <Style Selector="ListBox.SideNav > ListBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ThemeTabItemSelectedBrush}" />
+  </Style>
+  <Style Selector="ListBox.SideNav > ListBoxItem:selected">
+    <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- Radio cards (engine channel picker). -->
+  <Style Selector="RadioButton.Card">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Card" Background="{DynamicResource ThemeSurfaceBrush}"
+                BorderBrush="{DynamicResource ThemeLineBrush}" BorderThickness="1"
+                CornerRadius="12" Padding="16 14">
+          <ContentPresenter Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="RadioButton.Card:pointerover /template/ Border#PART_Card">
+    <Setter Property="BorderBrush" Value="#3A4045" />
+  </Style>
+  <Style Selector="RadioButton.Card:checked /template/ Border#PART_Card">
+    <Setter Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}" />
+    <Setter Property="Background" Value="#145B9BFF" />
+  </Style>
+  <Style Selector="RadioButton.Card.Experimental:checked /template/ Border#PART_Card">
+    <Setter Property="BorderBrush" Value="{DynamicResource ThemeExperimentalBrush}" />
+    <Setter Property="Background" Value="#14B48CFF" />
+  </Style>
+
+  <Style Selector="ProgressBar">
+    <Setter Property="Foreground" Value="{DynamicResource ThemeAccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource ThemeLineBrush}" />
+    <Setter Property="CornerRadius" Value="3" />
+  </Style>
+
+  <!-- Connection stage bars. -->
+  <Style Selector="Border.StageBar">
+    <Setter Property="Height" Value="4" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Background" Value="{DynamicResource ThemeLineBrush}" />
+  </Style>
+  <Style Selector="Border.StageBar.Done">
+    <Setter Property="Background" Value="{DynamicResource ThemeAccentBrush}" />
+  </Style>
+  <Style Selector="Border.StageBar.Current">
+    <Setter Property="Background" Value="{DynamicResource ThemeAccentHoverBrush}" />
+  </Style>
+  <Style Selector="Border.StageBar.Failed">
+    <Setter Property="Background" Value="{DynamicResource ThemeErrorBrush}" />
+  </Style>
+
+  <!-- Light motion only: fade in a page when it appears. Turned off with the "animations" option. -->
+  <Style Selector=":is(Control).FadeIn">
+    <Style.Animations>
+      <Animation Duration="0:0:0.18" Easing="CubicEaseOut">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="0" />
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="1" />
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
   </Style>
 </Styles>

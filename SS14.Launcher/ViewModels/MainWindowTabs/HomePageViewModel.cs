@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.ComponentModel;
+using System.Linq;
+using Avalonia.Threading;
 using System.Diagnostics.CodeAnalysis;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
@@ -10,6 +14,7 @@ using Microsoft.Toolkit.Mvvm.ComponentModel;
 using Splat;
 using SS14.Launcher.Localization;
 using SS14.Launcher.Models.Data;
+using SS14.Launcher.Models.EngineManager;
 using SS14.Launcher.Models.ServerStatus;
 using SS14.Launcher.Utility;
 using SS14.Launcher.Views;
@@ -62,7 +67,129 @@ public partial class HomePageViewModel : MainWindowTabViewModel
             });
 
         Favorites = favorites;
+
+        // RuCM card on top of the page: a fixed address when one is configured, otherwise the hub entry.
+        if (!string.IsNullOrEmpty(ConfigConstants.RuCMServerAddress))
+        {
+            SetRuCM(_statusCache.GetStatusFor(ConfigConstants.RuCMServerAddress));
+        }
+        else
+        {
+            _serverListCache.AllServers.CollectionChanged += (_, _) => FindRuCMOnHub();
+            FindRuCMOnHub();
+        }
+
+        // Round time is shown in minutes; a 30 second tick keeps it current without a per-second timer.
+        DispatcherTimer.Run(() =>
+        {
+            if (IsSelected)
+                OnPropertyChanged(nameof(RuCMStatusLine));
+            return true;
+        }, TimeSpan.FromSeconds(30));
     }
+
+    // ===== RuCM card =====
+
+    private ServerStatusData? _rucm;
+
+    private void FindRuCMOnHub()
+    {
+        var match = _serverListCache.AllServers.FirstOrDefault(s =>
+            s.Name?.Contains(ConfigConstants.RuCMServerNameMatch, StringComparison.OrdinalIgnoreCase) == true);
+
+        if (match != null && !ReferenceEquals(match, _rucm))
+            SetRuCM(match);
+    }
+
+    private void SetRuCM(ServerStatusData data)
+    {
+        if (_rucm != null)
+            _rucm.PropertyChanged -= RuCMOnPropertyChanged;
+
+        _rucm = data;
+        _rucm.PropertyChanged += RuCMOnPropertyChanged;
+        RuCMChanged();
+    }
+
+    private void RuCMOnPropertyChanged(object? sender, PropertyChangedEventArgs e) => RuCMChanged();
+
+    private void RuCMChanged()
+    {
+        OnPropertyChanged(nameof(RuCMName));
+        OnPropertyChanged(nameof(RuCMStatusLine));
+        OnPropertyChanged(nameof(RuCMOnline));
+        OnPropertyChanged(nameof(RuCMOffline));
+    }
+
+    public string RuCMName => string.IsNullOrWhiteSpace(_rucm?.Name)
+        ? LocalizationManager.Instance.GetString("signal-home-rucm-fallback-name")
+        : _rucm!.Name!;
+
+    public bool RuCMOnline => _rucm?.Status == ServerStatusCode.Online;
+
+    // Only an answered status check counts as offline; "not found yet" is shown as searching.
+    public bool RuCMOffline => _rucm?.Status == ServerStatusCode.Offline;
+
+    public string RuCMStatusLine
+    {
+        get
+        {
+            var loc = LocalizationManager.Instance;
+            if (_rucm == null)
+                return loc.GetString("signal-home-rucm-searching");
+
+            switch (_rucm.Status)
+            {
+                case ServerStatusCode.Offline:
+                    return loc.GetString("signal-home-rucm-offline");
+                case ServerStatusCode.FetchingStatus:
+                    return loc.GetString("server-entry-fetching");
+            }
+
+            var players = loc.GetString("signal-home-rucm-players",
+                ("players", _rucm.PlayerCount), ("max", _rucm.SoftMaxPlayerCount));
+
+            if (_rucm.RoundStatus == GameRoundStatus.InLobby)
+                return $"{players} · {loc.GetString("server-entry-status-lobby")}";
+
+            if (_rucm.RoundStartTime is { } start)
+            {
+                var ts = DateTime.UtcNow - start;
+                if (ts < TimeSpan.Zero)
+                    ts = TimeSpan.Zero;
+
+                var time = loc.GetString("server-entry-round-time",
+                    ("hours", Math.Floor(ts.TotalHours)), ("mins", ts.Minutes.ToString().PadLeft(2, '0')));
+                return loc.GetString("signal-home-rucm-round", ("players", players), ("time", time));
+            }
+
+            return players;
+        }
+    }
+
+    public void PlayPressed()
+    {
+        if (_rucm == null || !RuCMOnline)
+            return;
+
+        ConnectingViewModel.StartConnect(MainWindowViewModel, _rucm.Address);
+    }
+
+    public void OpenEngineSettings()
+    {
+        MainWindowViewModel.SelectTabOptions(OptionsTabViewModel.SectionEngine);
+    }
+
+    public string EngineChannelLabel => EngineChannelHelpers
+        .FromCVar(_cfg.GetCVar(CVars.EngineChannel)) switch
+        {
+            EngineChannel.Stable => "STABLE",
+            EngineChannel.Experimental => "EXPERIMENTAL",
+            _ => "STANDARD",
+        };
+
+    public bool EngineChannelExperimental =>
+        EngineChannelHelpers.FromCVar(_cfg.GetCVar(CVars.EngineChannel)) == EngineChannel.Experimental;
 
     public ReadOnlyObservableCollection<ServerEntryViewModel> Favorites { get; }
 
@@ -141,6 +268,14 @@ public partial class HomePageViewModel : MainWindowTabViewModel
         {
             _statusCache.InitialUpdateStatus(favorite.CacheData);
         }
+
+        if (_rucm != null && !string.IsNullOrEmpty(ConfigConstants.RuCMServerAddress))
+            _statusCache.InitialUpdateStatus(_rucm);
+
         _serverListCache.RequestInitialUpdate();
+
+        OnPropertyChanged(nameof(EngineChannelLabel));
+        OnPropertyChanged(nameof(EngineChannelExperimental));
+        RuCMChanged();
     }
 }

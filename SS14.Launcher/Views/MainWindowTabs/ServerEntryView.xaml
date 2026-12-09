@@ -30,7 +30,7 @@
             <ColumnDefinition Width="*" /> <!-- Server Name -->
             <ColumnDefinition Width="100" /> <!-- Round Time -->
             <ColumnDefinition Width="100" /> <!-- Player Count -->
-            <ColumnDefinition Width="112" /> <!-- Connect -->
+            <ColumnDefinition Width="150" /> <!-- Connect -->
           </Grid.ColumnDefinitions>
 
           <Border Grid.Column="0" Classes="GridCell">
@@ -41,7 +41,14 @@
 
           <Border Grid.Column="1" Classes="GridCell" Grid.ColumnSpan="2"
             IsVisible="{Binding !HaveData}">
-            <TextBlock Text="{Binding ServerStatusString}" TextAlignment="Left" Classes="Center" />
+            <Panel>
+              <!-- A server that did not answer (a favorite, usually) gets a clear OFFLINE badge. -->
+              <Border Classes="Badge Offline" HorizontalAlignment="Center" IsVisible="{Binding IsOffline}">
+                <TextBlock Text="{Binding ServerStatusString}" />
+              </Border>
+              <TextBlock Text="{Binding ServerStatusString}" TextAlignment="Left" Classes="Center SubText"
+                IsVisible="{Binding !IsOffline}" />
+            </Panel>
           </Border>
 
           <Border Grid.Column="1" Classes="GridCell" IsVisible="{Binding HaveData}">
@@ -61,6 +68,8 @@
 
           <Border Grid.Column="3" Classes="GridCell">
             <Button IsEnabled="{Binding IsOnline}" DockPanel.Dock="Right"
+              Classes="Primary"
+              HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
               Content="{loc:Loc server-entry-connect}"
               Command="{Binding ConnectCommand}" />
           </Border>

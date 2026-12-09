@@ -13,9 +13,49 @@
   </Design.DataContext>
 
   <DockPanel>
+    <!-- SIGNAL hero: wordmark, RuCM card and the main "Play" action. -->
+    <StackPanel DockPanel.Dock="Top" Orientation="Vertical" Margin="4 4 4 22">
+      <TextBlock Classes="Wordmark" Text="SIGNAL" />
+      <TextBlock Classes="SubText" Text="{loc:Loc signal-home-subtitle}" Margin="2 2 0 18" />
+
+      <Border Classes="Card" MinWidth="560" MaxWidth="720" HorizontalAlignment="Left">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Grid.Column="0" Orientation="Vertical" Spacing="6" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock Text="{Binding RuCMName}" FontSize="18" FontWeight="Bold"
+                         TextTrimming="CharacterEllipsis" MaxWidth="380" VerticalAlignment="Center" />
+              <Border Classes="Badge Offline" IsVisible="{Binding RuCMOffline}">
+                <TextBlock Text="{loc:Loc server-entry-offline}" />
+              </Border>
+              <!-- Engine chip: opens Settings → Engine. The channel is not switched from here. -->
+              <Button Classes="Chip" Classes.Experimental="{Binding EngineChannelExperimental}"
+                      Content="{Binding EngineChannelLabel}"
+                      Command="{Binding OpenEngineSettings}"
+                      ToolTip.Tip="{loc:Loc signal-home-engine-chip-tip}" />
+            </StackPanel>
+            <TextBlock Classes="SubText" Text="{Binding RuCMStatusLine}" />
+          </StackPanel>
+
+          <Button Grid.Column="1" Classes="Primary Big" Margin="24 0 0 0"
+                  Content="{loc:Loc signal-home-play}"
+                  Command="{Binding PlayPressed}"
+                  IsEnabled="{Binding RuCMOnline}" />
+        </Grid>
+      </Border>
+
+      <StackPanel Orientation="Horizontal" Spacing="4" Margin="0 10 0 0">
+        <Button Classes="Link" Content="{loc:Loc signal-home-all-servers}"
+                Command="{Binding MainWindowViewModel.SelectTabServers}" />
+        <Button Classes="Link" Content="{loc:Loc signal-discord-rucm}"
+                Command="{Binding MainWindowViewModel.OnRuCMDiscordButtonPressed}"
+                IsEnabled="{Binding MainWindowViewModel.RuCMDiscordAvailable}" />
+      </StackPanel>
+    </StackPanel>
+
     <!-- Header controls -->
-    <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="4, 0, 4, 2">
-      <TextBlock DockPanel.Dock="Left" Text="{loc:Loc tab-home-favorite-servers}" Classes="NanoHeadingMedium" />
+    <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="4, 0, 4, 6">
+      <TextBlock DockPanel.Dock="Left" Text="{loc:Loc tab-home-favorite-servers}" Classes="NanoHeadingSmall"
+                 VerticalAlignment="Center" />
       <Button DockPanel.Dock="Right" Classes="OpenLeft" Command="{Binding AddFavoritePressed}"
               ToolTip.Tip="{loc:Loc tab-home-add-favorite}">
         <v:IconLabel Icon="{DynamicResource ButtonIcon-plus}" Height="20" Width="20" />

@@ -16,6 +16,16 @@ namespace SS14.Launcher.Models.Data;
 public static class CVars
 {
     /// <summary>
+    /// Engine channel: 0 = standard Robust builds, 1 = RuCM stable, 2 = RuCM experimental.
+    /// </summary>
+    public static readonly CVarDef<int> EngineChannel = CVarDef.Create("EngineChannel", 0);
+
+    /// <summary>
+    /// Whether the launcher plays its (light) interface animations.
+    /// </summary>
+    public static readonly CVarDef<bool> Animations = CVarDef.Create("Animations", true);
+
+    /// <summary>
     /// Default to using compatibility options for rendering etc,
     /// that are less likely to immediately crash on buggy drivers.
     /// </summary>

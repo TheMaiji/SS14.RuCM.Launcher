@@ -1,3 +1,5 @@
+using Microsoft.Toolkit.Mvvm.ComponentModel;
+using System.Linq;
 using System;
 using System.Threading;
 using Avalonia.Platform.Storage;
@@ -59,6 +61,7 @@ public class ConnectingViewModel : ViewModelBase
 
                 case nameof(_updater.Status):
                     OnPropertyChanged(nameof(StatusText));
+                    UpdateStages();
                     break;
             }
         };
@@ -73,6 +76,7 @@ public class ConnectingViewModel : ViewModelBase
                     OnPropertyChanged(nameof(ProgressBarVisible));
                     OnPropertyChanged(nameof(IsErrored));
                     OnPropertyChanged(nameof(IsAskingPrivacyPolicy));
+                    UpdateStages();
 
                     if (_connector.Status == ClientRunning
                         || _connector.Status == Cancelled
@@ -88,9 +92,80 @@ public class ConnectingViewModel : ViewModelBase
                 case nameof(_connector.ClientExitedBadly):
                     OnPropertyChanged(nameof(StatusText));
                     OnPropertyChanged(nameof(IsErrored));
+                    UpdateStages();
                     break;
             }
         };
+
+        Stages = Enumerable.Range(0, StageCount)
+            .Select(i => new ConnectStageViewModel(_loc.GetString($"signal-connect-stage-{i}")))
+            .ToArray();
+        UpdateStages();
+    }
+
+    // ===== SIGNAL connection stages =====
+    // 0 connect, 1 server info, 2 engine, 3 content, 4 verify, 5 launch.
+
+    private const int StageCount = 6;
+    private int _stage;
+
+    public ConnectStageViewModel[] Stages { get; }
+
+    public string StageName => Stages[_stage].Name;
+
+    public string StageCounter => $"{_stage + 1} / {StageCount}";
+
+    private int CurrentStage()
+    {
+        return _connector.Status switch
+        {
+            None => 0,
+            Connecting or AwaitingPrivacyPolicyAcceptance => 1,
+            Updating => _updater.Status switch
+            {
+                Updater.UpdateStatus.CheckingEngineModules
+                    or Updater.UpdateStatus.DownloadingEngineVersion
+                    or Updater.UpdateStatus.DownloadingEngineModules
+                    or Updater.UpdateStatus.CullingEngine => 2,
+                Updater.UpdateStatus.Verifying or Updater.UpdateStatus.Ready => 4,
+                Updater.UpdateStatus.Error => _stage,
+                _ => 3,
+            },
+            StartingClient or ClientRunning or ClientExited => 5,
+            // Errors and cancels stay on the stage where they happened.
+            _ => _stage,
+        };
+    }
+
+    private void UpdateStages()
+    {
+        if (Stages == null)
+            return;
+
+        _stage = CurrentStage();
+        var failed = IsErrored;
+
+        for (var i = 0; i < Stages.Length; i++)
+        {
+            var stage = Stages[i];
+            if (i == _stage)
+            {
+                stage.Visited = true;
+                stage.State = failed ? ConnectStageState.Failed : ConnectStageState.Current;
+            }
+            else if (i < _stage || stage.Visited)
+            {
+                stage.Visited = true;
+                stage.State = ConnectStageState.Done;
+            }
+            else
+            {
+                stage.State = ConnectStageState.Pending;
+            }
+        }
+
+        OnPropertyChanged(nameof(StageName));
+        OnPropertyChanged(nameof(StageCounter));
     }
 
     public float Progress
@@ -273,4 +348,39 @@ public class ConnectingViewModel : ViewModelBase
         Server,
         ContentBundle
     }
+}
+
+public enum ConnectStageState
+{
+    Pending,
+    Current,
+    Done,
+    Failed,
+}
+
+public sealed class ConnectStageViewModel(string name) : ObservableObject
+{
+    private ConnectStageState _state;
+
+    public string Name { get; } = name;
+
+    public bool Visited { get; set; }
+
+    public ConnectStageState State
+    {
+        get => _state;
+        set
+        {
+            if (!SetProperty(ref _state, value))
+                return;
+
+            OnPropertyChanged(nameof(IsDone));
+            OnPropertyChanged(nameof(IsCurrent));
+            OnPropertyChanged(nameof(IsFailed));
+        }
+    }
+
+    public bool IsDone => _state == ConnectStageState.Done;
+    public bool IsCurrent => _state == ConnectStageState.Current;
+    public bool IsFailed => _state == ConnectStageState.Failed;
 }

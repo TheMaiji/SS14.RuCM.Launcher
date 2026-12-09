@@ -171,6 +171,8 @@ public sealed class ServerEntryViewModel : ObservableRecipient, IRecipient<Favor
 
     public bool IsOnline => _cacheData.Status == ServerStatusCode.Online;
 
+    public bool IsOffline => _cacheData.Status == ServerStatusCode.Offline;
+
     public string FallbackName
     {
         get => _fallbackName;
@@ -308,6 +310,7 @@ public sealed class ServerEntryViewModel : ObservableRecipient, IRecipient<Favor
                 OnPropertyChanged(nameof(Description));
                 OnPropertyChanged(nameof(HaveData));
                 CheckUpdateInfo();
+                OnPropertyChanged(nameof(IsOffline));
                 break;
 
             case nameof(IServerStatusData.Name):

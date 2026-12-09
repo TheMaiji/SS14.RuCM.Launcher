@@ -18,6 +18,8 @@ public sealed partial class EngineManagerDynamic
 
     private Dictionary<string, VersionInfo>? _cachedRobustVersionInfo;
     private TimeSpan _robustCacheValidUntil;
+    // Engine channel the cached manifest was downloaded for. A channel switch drops the cache.
+    private EngineChannel _cachedRobustChannel;
 
     /// <summary>
     /// Look up information about an engine version.
@@ -51,7 +53,9 @@ public sealed partial class EngineManagerDynamic
         CancellationToken cancel)
     {
         // If we have a cached copy, and it's not expired, we check it.
-        if (_cachedRobustVersionInfo != null && _robustCacheValidUntil > _manifestStopwatch.Elapsed)
+        if (_cachedRobustVersionInfo != null
+            && _robustCacheValidUntil > _manifestStopwatch.Elapsed
+            && _cachedRobustChannel == CurrentEngineChannel)
         {
             // Check the version. If this fails, we immediately re-request the manifest as it may have changed.
             // (Connecting to a freshly-updated server with a new Robust version, within the cache window.)
@@ -68,13 +72,19 @@ public sealed partial class EngineManagerDynamic
     {
         // TODO: If-Modified-Since and If-None-Match request conditions.
 
-        Log.Debug("Loading manifest from {manifestUrl}...", ConfigConstants.RobustBuildsManifest);
+        var channel = CurrentEngineChannel;
+        var manifestUrl = channel.ManifestOrFallback();
+
+        Log.Debug("Loading {channel} manifest from {manifestUrl}...", channel, manifestUrl);
         _cachedRobustVersionInfo =
-            await ConfigConstants.RobustBuildsManifest.GetFromJsonAsync<Dictionary<string, VersionInfo>>(
+            await manifestUrl.GetFromJsonAsync<Dictionary<string, VersionInfo>>(
                 _http, cancel);
+        _cachedRobustChannel = channel;
 
         _robustCacheValidUntil = _manifestStopwatch.Elapsed + ConfigConstants.RobustManifestCacheTime;
     }
+
+    private EngineChannel CurrentEngineChannel => EngineChannelHelpers.FromCVar(_cfg.GetCVar(Data.CVars.EngineChannel));
 
     private FoundVersionInfo? FindVersionInfoInCached(string version, bool followRedirects)
     {

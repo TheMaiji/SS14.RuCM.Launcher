@@ -13,17 +13,42 @@
   </Design.DataContext>
   <ContentControl Classes="OverlayBox">
     <Panel>
-      <StackPanel Orientation="Vertical" Width="440" IsVisible="{Binding !IsAskingPrivacyPolicy}">
-        <TextBlock HorizontalAlignment="Center" Classes="NanoHeadingMedium" Text="{Binding TitleText}" />
-        <TextBlock HorizontalAlignment="Center" Margin="0 10" DockPanel.Dock="Top" Text="{Binding StatusText}"
-                   TextWrapping="Wrap"  MaxWidth="400" />
-        <ProgressBar DockPanel.Dock="Bottom" Maximum="1" Value="{Binding Progress}"
-                     IsIndeterminate="{Binding ProgressIndeterminate}" IsVisible="{Binding ProgressBarVisible}"
-                     MinWidth="300" />
+      <StackPanel Orientation="Vertical" Width="480" Margin="8 4" IsVisible="{Binding !IsAskingPrivacyPolicy}">
+        <TextBlock HorizontalAlignment="Left" Classes="Caption" Text="{Binding TitleText}" />
 
-        <Panel DockPanel.Dock="Bottom">
-          <Button Content="Ok" IsVisible="{Binding IsErrored}" HorizontalAlignment="Center"
-                  Command="{Binding ErrorDismissed}" MinWidth="75" />
+        <!-- Current stage, with "n / 6" on the right. -->
+        <DockPanel Margin="0 6 0 12">
+          <TextBlock DockPanel.Dock="Right" Classes="Caption" VerticalAlignment="Bottom" Text="{Binding StageCounter}" />
+          <TextBlock Classes="NanoHeadingMedium" Text="{Binding StageName}" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+
+        <!-- Six stage bars: done, current, failed or pending. -->
+        <ItemsControl ItemsSource="{Binding Stages}" Margin="0 0 0 14">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid Rows="1" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:ConnectStageViewModel">
+              <Border Classes="StageBar" Margin="2 0"
+                      Classes.Done="{Binding IsDone}"
+                      Classes.Current="{Binding IsCurrent}"
+                      Classes.Failed="{Binding IsFailed}"
+                      ToolTip.Tip="{Binding Name}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock HorizontalAlignment="Left" Margin="0 0 0 10" Text="{Binding StatusText}"
+                   Classes="SubText" TextWrapping="Wrap" />
+        <ProgressBar Maximum="1" Value="{Binding Progress}" Height="6" Margin="0 0 0 10"
+                     IsIndeterminate="{Binding ProgressIndeterminate}" IsVisible="{Binding ProgressBarVisible}" />
+
+        <Panel>
+          <Button Content="Ok" IsVisible="{Binding IsErrored}" HorizontalAlignment="Right"
+                  Classes="Primary" Command="{Binding ErrorDismissed}" MinWidth="90"
+                  HorizontalContentAlignment="Center" />
 
           <Grid ColumnDefinitions="Auto,*,Auto,Auto">
             <Button Grid.Column="0"
@@ -33,18 +58,20 @@
                     IsVisible="{Binding !IsErrored}" />
 
             <TextBlock Grid.Column="2" Margin="8 4 0 4" MinWidth="85" VerticalAlignment="Center"
+                       Classes="Caption"
                        Text="{Binding SpeedText}"
                        TextAlignment="Right" TextWrapping="NoWrap"
                        IsVisible="{Binding !SpeedIndeterminate}" />
 
             <TextBlock Grid.Column="3" Margin="8 4 0 4" MinWidth="190" VerticalAlignment="Center"
+                       Classes="Caption"
                        Text="{Binding ProgressText}"
                        TextAlignment="Right" TextWrapping="NoWrap"
                        IsVisible="{Binding !ProgressIndeterminate}" />
           </Grid>
         </Panel>
 
-        <views:RandomMessage Name="Messages" Margin="0 10 0 0" MaxWidth="400" />
+        <views:RandomMessage Name="Messages" Margin="0 14 0 0" MaxWidth="480" />
       </StackPanel>
       <StackPanel Orientation="Vertical" IsVisible="{Binding IsAskingPrivacyPolicy}">
         <TextBlock HorizontalAlignment="Center" Classes="NanoHeadingMedium" Text="{Binding TitleText}" />

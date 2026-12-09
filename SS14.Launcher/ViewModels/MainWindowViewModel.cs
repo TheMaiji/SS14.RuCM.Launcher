@@ -60,9 +60,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IErrorOverlayOw
 
         Tabs = new List<MainWindowTabViewModel>
         {
+            // SIGNAL keeps the sidebar to three sections: home, servers, settings.
+            // The news tab view model stays available but is not shown.
             HomeTab,
             ServersTab,
-            NewsTab,
             OptionsTab,
 #if DEVELOPMENT
             new DevelopmentTabViewModel(),
@@ -122,11 +123,15 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IErrorOverlayOw
             var previous = Tabs[_selectedIndex];
             previous.IsSelected = false;
 
+            if (value < 0 || value >= Tabs.Count)
+                return;
+
             if (!EqualityComparer<int>.Default.Equals(_selectedIndex, value))
             {
                 OnPropertyChanging();
                 _selectedIndex = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(SelectedTab));
             }
 
             RunSelectedOnTab();
@@ -140,9 +145,19 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IErrorOverlayOw
         tab.Selected();
     }
 
+    public MainWindowTabViewModel SelectedTab => Tabs[_selectedIndex];
+
     public bool IsBackgroundUpdating => _updater.IsBackgroundUpdating;
 
-    public string Version => $"v{LauncherVersion.Version}";
+    public string Version => $"SIGNAL v{LauncherVersion.Version}";
+
+    public bool RuCMDiscordAvailable => !string.IsNullOrEmpty(ConfigConstants.RuCMDiscordUrl);
+
+    public void OnRuCMDiscordButtonPressed()
+    {
+        if (RuCMDiscordAvailable)
+            Helpers.OpenUri(new Uri(ConfigConstants.RuCMDiscordUrl));
+    }
 
     public async void OnWindowInitialized()
     {
@@ -218,6 +233,15 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IErrorOverlayOw
     public void SelectTabServers()
     {
         SelectedIndex = Tabs.IndexOf(ServersTab);
+    }
+
+    /// <summary>Opens settings on a given section (see <see cref="OptionsTabViewModel.Section"/>).</summary>
+    public void SelectTabOptions(string? section = null)
+    {
+        if (section != null)
+            OptionsTab.Section = section;
+
+        SelectedIndex = Tabs.IndexOf(OptionsTab);
     }
 
     public void TrySwitchToAccount(LoggedInAccount account)

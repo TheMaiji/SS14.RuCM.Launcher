@@ -13,59 +13,66 @@
   </Design.DataContext>
 
   <Panel>
-    <DockPanel LastChildFill="true">
-      <!-- Header -->
-      <Panel DockPanel.Dock="Top">
-        <Panel.Background>
-          <SolidColorBrush Color="#212126" />
-        </Panel.Background>
+    <Grid ColumnDefinitions="232,*">
+      <!-- Sidebar -->
+      <Border Grid.Column="0" Background="#101214" BorderBrush="{DynamicResource ThemeLineBrush}"
+              BorderThickness="0 0 1 0">
+        <DockPanel Name="HeaderPanel" Classes="MainWindowHeader" Margin="16 18 16 16">
+          <!-- Mark + name -->
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="4 0 0 22">
+            <Image Source="{DynamicResource SignalMark}" Width="34" Height="34" />
+            <TextBlock Text="SIGNAL" FontSize="18" FontWeight="ExtraBold" LetterSpacing="1"
+                       VerticalAlignment="Center" />
+          </StackPanel>
 
-        <DockPanel Name="HeaderPanel" Classes="MainWindowHeader">
-          <!-- Logo -->
-          <Image DockPanel.Dock="Left" HorizontalAlignment="Left" Height="60" Margin="0, 0, 0, 8"
-                 Source="{DynamicResource LogoLong}" />
-          <!--<v:Logo DockPanel.Dock="Left" Height="60" HorizontalAlignment="Left" Margin="0, 8"></v:Logo>-->
-          <Grid DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center"
-                ColumnDefinitions="Auto, Auto" RowDefinitions="Auto, Auto" Margin="0, 0, 3, 0">
-            <!-- Discord link -->
-            <Button Grid.Row="0" Grid.Column="0" MinWidth="90"
-                    Command="{Binding OnDiscordButtonPressed}" Classes="OpenBoth"
-                    Margin="0, 6, 2, 2">
-              <v:IconLabel Icon="{DynamicResource InfoIcon-discord}"
-                           Content="{loc:Loc main-window-header-link-discord}" />
-            </Button>
+          <!-- Account -->
+          <v:AccountDropDown DockPanel.Dock="Bottom" Margin="0 8 0 0"
+                             HorizontalAlignment="Stretch"
+                             IsEnabled="{Binding $parent.DataContext.AccountDropDownVisible}"
+                             DataContext="{Binding AccountDropDown}" />
 
-            <!-- Website link -->
-            <Button Grid.Row="0" Grid.Column="1" MinWidth="90"
-                    Command="{Binding OnWebsiteButtonPressed}" Classes="OpenLeft"
-                    Margin="0, 6, 0, 2">
-              <v:IconLabel Icon="{DynamicResource InfoIcon-web}" Content="{loc:Loc main-window-header-link-website}" />
-            </Button>
+          <!-- RuCM Discord -->
+          <Button DockPanel.Dock="Bottom" Classes="Link" HorizontalAlignment="Left"
+                  Command="{Binding OnRuCMDiscordButtonPressed}"
+                  IsEnabled="{Binding RuCMDiscordAvailable}"
+                  ToolTip.Tip="{loc:Loc signal-discord-rucm-tip}">
+            <v:IconLabel Icon="{DynamicResource InfoIcon-discord}" Content="{loc:Loc signal-discord-rucm}" />
+          </Button>
 
-            <!-- Account drop down -->
-            <v:AccountDropDown Grid.ColumnSpan="2" Grid.Row="1"
-                               IsEnabled="{Binding $parent.DataContext.AccountDropDownVisible}"
-                               DataContext="{Binding AccountDropDown}" />
-          </Grid>
+          <!-- Navigation -->
+          <ListBox Classes="SideNav" IsVisible="{Binding LoggedIn}"
+                   ItemsSource="{Binding Tabs}"
+                   SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}">
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="mainWindowTabs:MainWindowTabViewModel">
+                <TextBlock Text="{Binding Name}" />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
         </DockPanel>
-      </Panel>
-      <Panel DockPanel.Dock="Top" Classes="GoldLineHorizontal" />
-      <Grid>
-        <!-- Main tabbed layout when logged in -->
-        <TabControl IsVisible="{Binding LoggedIn}" ItemsSource="{Binding Tabs}" TabStripPlacement="Bottom"
-                    SelectedIndex="{Binding SelectedIndex,Mode=TwoWay}" Margin="0 4 0 0">
-          <TabControl.ItemTemplate>
-            <DataTemplate DataType="mainWindowTabs:MainWindowTabViewModel">
-              <TextBlock Text="{Binding Name}" />
-            </DataTemplate>
-          </TabControl.ItemTemplate>
-        </TabControl>
+      </Border>
+
+      <!-- Page -->
+      <Panel Grid.Column="1">
+        <!-- Soft accent glow behind the page. -->
+        <Panel IsHitTestVisible="False">
+          <Panel.Background>
+            <RadialGradientBrush Center="85%,0%" GradientOrigin="85%,0%" RadiusX="70%" RadiusY="60%">
+              <GradientStop Offset="0" Color="#1A5B9BFF" />
+              <GradientStop Offset="1" Color="#005B9BFF" />
+            </RadialGradientBrush>
+          </Panel.Background>
+        </Panel>
+
+        <ContentControl Name="PageHost" IsVisible="{Binding LoggedIn}" Content="{Binding SelectedTab}"
+                        Margin="28 24 28 34" />
+
         <!-- Login interface when not logged in -->
         <v:MainWindowLogin
           IsVisible="{Binding !$parent.DataContext.LoggedIn}"
           DataContext="{Binding LoginViewModel}" />
-      </Grid>
-    </DockPanel>
+      </Panel>
+    </Grid>
 
     <ContentControl Classes="OverlayBox"
                     IsVisible="{Binding LoginViewModel.Screen.OverlayControl, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -124,8 +131,6 @@
 
     <v:ConnectingOverlay DataContext="{Binding ConnectingVM}"
                          IsVisible="{Binding $parent.DataContext.ConnectingVM, Converter={x:Static ObjectConverters.IsNotNull}}" />
-
-    <v:AngleBox HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
 
     <ContentControl Classes="OverlayBox" Name="DragDropOverlay" IsVisible="False">
       <TextBlock Text="{loc:Loc main-window-drag-drop-prompt}" />

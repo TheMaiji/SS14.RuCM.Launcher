@@ -68,6 +68,25 @@ public static class ConfigConstants
 
     public const string FallbackUsername = "JoeGenero";
 
+    // ===== RuCM / SIGNAL =====
+    // Placeholders: fill these in when the project has the real addresses.
+
+    /// <summary>Invite link for the RuCM Discord server. Empty hides nothing but disables the link.</summary>
+    public const string RuCMDiscordUrl = "";
+
+    /// <summary>
+    /// Address (ss14:// or ss14s://) of the RuCM server for the home screen card.
+    /// When empty, the launcher looks the server up on the hub by <see cref="RuCMServerNameMatch"/>.
+    /// </summary>
+    public const string RuCMServerAddress = "";
+
+    /// <summary>Text the hub name of the RuCM server contains. Used when <see cref="RuCMServerAddress"/> is empty.</summary>
+    public const string RuCMServerNameMatch = "RuCM";
+
+    /// <summary>Robust build manifests for the RuCM engine channels, same format as robust-builds manifest.json.</summary>
+    public static readonly UrlFallbackSet? RuCMStableEngineManifest = null;
+    public static readonly UrlFallbackSet? RuCMExperimentalEngineManifest = null;
+
     static ConfigConstants()
     {
         var envVarAuthUrl = Environment.GetEnvironmentVariable("SS14_LAUNCHER_OVERRIDE_AUTH_URL");

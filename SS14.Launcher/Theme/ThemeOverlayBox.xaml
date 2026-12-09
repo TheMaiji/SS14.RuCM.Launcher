@@ -27,5 +27,5 @@
     <DynamicResource ResourceKey="ThemeBackgroundBrush" />
   </Setter>
 
-  <Setter Property="Padding" Value="0 0 0 6" />
+  <Setter Property="Padding" Value="10 18" />
 </Style>

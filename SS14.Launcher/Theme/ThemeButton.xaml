@@ -25,7 +25,7 @@ Taken & modified from Avalonia's git repo.
       </ControlTemplate>
     </Setter>
 
-    <Setter Property="Padding" Value="0, 2" />
+    <Setter Property="Padding" Value="0, 6" />
     <Setter Property="Margin" Value="1" />
   </Style>
   <Style Selector="Button /template/ Panel#PART_Margin">

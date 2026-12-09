@@ -9,7 +9,7 @@
 
   <Style Selector="ItemsControl.ServerList > ContentPresenter:nth-child(2n)">
     <Setter Property="Background">
-      <SolidColorBrush Color="#262626" />
+      <SolidColorBrush Color="#111416" />
     </Setter>
   </Style>
 
@@ -17,7 +17,7 @@
     <Setter Property="BorderBrush">
       <SolidColorBrush Color="{DynamicResource ThemeListSeparatorColor}" />
     </Setter>
-    <Setter Property="BorderThickness" Value="0,0,2,0" />
+    <Setter Property="BorderThickness" Value="0,0,1,0" />
     <Setter Property="Padding" Value="10 0" />
     <Style Selector="^:nth-last-child(1)">
       <!-- Disable divider line for the last column -->
@@ -51,7 +51,7 @@
         <DockPanel ZIndex="-1">
           <!-- Server Name, Round Time, Player Count, Connect -->
           <Grid DockPanel.Dock="Top" Margin="24 0 24 0" IsVisible="{TemplateBinding ShowHeader}"
-                ColumnDefinitions="*,100,100,112">
+                ColumnDefinitions="*,100,100,150">
 
             <Border Grid.Column="0" Classes="GridCell">
               <TextBlock Text="{loc:Loc tab-servers-table-name}" Classes="SubText" />
