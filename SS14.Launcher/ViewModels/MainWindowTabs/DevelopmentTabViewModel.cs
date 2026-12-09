@@ -24,6 +24,8 @@ public sealed class DevelopmentTabViewModel : MainWindowTabViewModel
         ? _loc.GetString("tab-development-title-override")
         : _loc.GetString("tab-development-title");
 
+    public override Avalonia.Media.Geometry Icon => TabIcons.Dev;
+
     public bool DisableSigning
     {
         get => _cfg.GetCVar(CVars.DisableSigning);

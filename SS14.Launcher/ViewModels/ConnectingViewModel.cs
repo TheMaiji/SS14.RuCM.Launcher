@@ -6,6 +6,7 @@ using Avalonia.Platform.Storage;
 using Splat;
 using SS14.Launcher.Localization;
 using SS14.Launcher.Models;
+using SS14.Launcher.Models.Data;
 using SS14.Launcher.Utility;
 using static SS14.Launcher.Models.Connector.ConnectionStatus;
 
@@ -287,6 +288,8 @@ public class ConnectingViewModel : ViewModelBase
 
     public static void StartConnect(MainWindowViewModel windowVm, string address, string? givenReason = null)
     {
+        RecentServerHistory.Add(windowVm.Cfg, address);
+
         var connector = new Connector();
         var vm = new ConnectingViewModel(connector, windowVm, givenReason, ConnectionType.Server);
         windowVm.ConnectingVM = vm;

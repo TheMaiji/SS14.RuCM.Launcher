@@ -13,59 +13,77 @@
   </Design.DataContext>
 
   <Panel>
-    <Grid ColumnDefinitions="232,*">
+    <!-- Backdrop: the dropship art, dimmed, behind everything. Loaded in code-behind at reduced size. -->
+    <Panel IsHitTestVisible="False" Background="{DynamicResource ThemeBackgroundBrush}">
+      <Image Name="Backdrop" Stretch="UniformToFill" Opacity="0.42"
+             HorizontalAlignment="Right" VerticalAlignment="Center" />
+      <!-- Darken the left (sidebar and text) side so content stays readable. -->
+      <Panel>
+        <Panel.Background>
+          <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+            <GradientStop Offset="0" Color="#F50D0F10" />
+            <GradientStop Offset="0.35" Color="#D90D0F10" />
+            <GradientStop Offset="1" Color="#400D0F10" />
+          </LinearGradientBrush>
+        </Panel.Background>
+      </Panel>
+      <Panel>
+        <Panel.Background>
+          <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Offset="0" Color="#000D0F10" />
+            <GradientStop Offset="0.7" Color="#000D0F10" />
+            <GradientStop Offset="1" Color="#E60D0F10" />
+          </LinearGradientBrush>
+        </Panel.Background>
+      </Panel>
+    </Panel>
+
+    <Grid ColumnDefinitions="216,*">
       <!-- Sidebar -->
-      <Border Grid.Column="0" Background="#101214" BorderBrush="{DynamicResource ThemeLineBrush}"
-              BorderThickness="0 0 1 0">
-        <DockPanel Name="HeaderPanel" Classes="MainWindowHeader" Margin="16 18 16 16">
-          <!-- Mark + name -->
-          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="4 0 0 22">
-            <Image Source="{DynamicResource SignalMark}" Width="34" Height="34" />
-            <TextBlock Text="SIGNAL" FontSize="18" FontWeight="ExtraBold" LetterSpacing="1"
-                       VerticalAlignment="Center" />
+      <DockPanel Grid.Column="0" Name="HeaderPanel" Classes="MainWindowHeader" Margin="16 28 16 20">
+        <!-- Mark + name -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="10 0 0 28">
+          <Image Source="{DynamicResource SignalMark}" Width="34" Height="34" />
+          <TextBlock Text="SIGNAL" FontSize="18" FontWeight="ExtraBold" LetterSpacing="0.7"
+                     VerticalAlignment="Center" />
+        </StackPanel>
+
+        <!-- Account -->
+        <v:AccountDropDown DockPanel.Dock="Bottom" Margin="0 6 0 0"
+                           HorizontalAlignment="Stretch"
+                           IsEnabled="{Binding $parent.DataContext.AccountDropDownVisible}"
+                           DataContext="{Binding AccountDropDown}" />
+
+        <!-- RuCM Discord -->
+        <Button DockPanel.Dock="Bottom" Classes="NavLink"
+                Command="{Binding OnRuCMDiscordButtonPressed}"
+                IsEnabled="{Binding RuCMDiscordAvailable}"
+                ToolTip.Tip="{loc:Loc signal-discord-rucm-tip}">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <Path Classes="NavIcon" Data="{x:Static mainWindowTabs:TabIcons.Discord}" />
+            <TextBlock Text="{loc:Loc signal-discord-rucm}" VerticalAlignment="Center" />
           </StackPanel>
+        </Button>
 
-          <!-- Account -->
-          <v:AccountDropDown DockPanel.Dock="Bottom" Margin="0 8 0 0"
-                             HorizontalAlignment="Stretch"
-                             IsEnabled="{Binding $parent.DataContext.AccountDropDownVisible}"
-                             DataContext="{Binding AccountDropDown}" />
-
-          <!-- RuCM Discord -->
-          <Button DockPanel.Dock="Bottom" Classes="Link" HorizontalAlignment="Left"
-                  Command="{Binding OnRuCMDiscordButtonPressed}"
-                  IsEnabled="{Binding RuCMDiscordAvailable}"
-                  ToolTip.Tip="{loc:Loc signal-discord-rucm-tip}">
-            <v:IconLabel Icon="{DynamicResource InfoIcon-discord}" Content="{loc:Loc signal-discord-rucm}" />
-          </Button>
-
-          <!-- Navigation -->
-          <ListBox Classes="SideNav" IsVisible="{Binding LoggedIn}"
-                   ItemsSource="{Binding Tabs}"
-                   SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}">
-            <ListBox.ItemTemplate>
-              <DataTemplate DataType="mainWindowTabs:MainWindowTabViewModel">
-                <TextBlock Text="{Binding Name}" />
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
-        </DockPanel>
-      </Border>
+        <!-- Navigation -->
+        <ListBox Classes="SideNav" IsVisible="{Binding LoggedIn}"
+                 ItemsSource="{Binding Tabs}"
+                 SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="mainWindowTabs:MainWindowTabViewModel">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <Path Classes="NavIcon" Data="{Binding Icon}" />
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
 
       <!-- Page -->
       <Panel Grid.Column="1">
-        <!-- Soft accent glow behind the page. -->
-        <Panel IsHitTestVisible="False">
-          <Panel.Background>
-            <RadialGradientBrush Center="85%,0%" GradientOrigin="85%,0%" RadiusX="70%" RadiusY="60%">
-              <GradientStop Offset="0" Color="#1A5B9BFF" />
-              <GradientStop Offset="1" Color="#005B9BFF" />
-            </RadialGradientBrush>
-          </Panel.Background>
-        </Panel>
-
         <ContentControl Name="PageHost" IsVisible="{Binding LoggedIn}" Content="{Binding SelectedTab}"
-                        Margin="28 24 28 34" />
+                        Margin="32 30 40 34" />
 
         <!-- Login interface when not logged in -->
         <v:MainWindowLogin

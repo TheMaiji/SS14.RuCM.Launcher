@@ -4,95 +4,76 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:mainWindowTabs="clr-namespace:SS14.Launcher.ViewModels.MainWindowTabs"
              xmlns:loc="clr-namespace:SS14.Launcher.Localization"
-             xmlns:v="clr-namespace:SS14.Launcher.Views"
-             xmlns:mwt="clr-namespace:SS14.Launcher.Views.MainWindowTabs"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="700"
              x:Class="SS14.Launcher.Views.MainWindowTabs.HomePageView">
   <Design.DataContext>
     <mainWindowTabs:HomePageViewModel />
   </Design.DataContext>
 
-  <DockPanel>
-    <!-- SIGNAL hero: wordmark, RuCM card and the main "Play" action. -->
-    <StackPanel DockPanel.Dock="Top" Orientation="Vertical" Margin="4 4 4 22">
-      <TextBlock Classes="Wordmark" Text="SIGNAL" />
-      <TextBlock Classes="SubText" Text="{loc:Loc signal-home-subtitle}" Margin="2 2 0 18" />
+  <!-- SIGNAL home: one call to action. Favorites and the full list live on the Servers page. -->
+  <StackPanel Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="56 0 0 20">
+    <TextBlock Text="SIGNAL" FontSize="88" FontWeight="Bold" LineHeight="88" />
+    <TextBlock Classes="SubText" FontSize="19" Text="{loc:Loc signal-home-subtitle}" Margin="2 14 0 40" />
 
-      <Border Classes="Card" MinWidth="560" MaxWidth="720" HorizontalAlignment="Left">
+    <!-- Quick connect card -->
+    <Border Width="460" Padding="26" CornerRadius="16" Background="#E615181A"
+            BorderBrush="#23272A" BorderThickness="1">
+      <StackPanel Spacing="22">
         <Grid ColumnDefinitions="*,Auto">
-          <StackPanel Grid.Column="0" Orientation="Vertical" Spacing="6" VerticalAlignment="Center">
+          <StackPanel Grid.Column="0" Spacing="6">
             <StackPanel Orientation="Horizontal" Spacing="10">
-              <TextBlock Text="{Binding RuCMName}" FontSize="18" FontWeight="Bold"
-                         TextTrimming="CharacterEllipsis" MaxWidth="380" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding RuCMName}" FontSize="22" FontWeight="Bold"
+                         TextTrimming="CharacterEllipsis" MaxWidth="260" />
               <Border Classes="Badge Offline" IsVisible="{Binding RuCMOffline}">
                 <TextBlock Text="{loc:Loc server-entry-offline}" />
               </Border>
-              <!-- Engine chip: opens Settings → Engine. The channel is not switched from here. -->
-              <Button Classes="Chip" Classes.Experimental="{Binding EngineChannelExperimental}"
-                      Content="{Binding EngineChannelLabel}"
-                      Command="{Binding OpenEngineSettings}"
-                      ToolTip.Tip="{loc:Loc signal-home-engine-chip-tip}" />
             </StackPanel>
-            <TextBlock Classes="SubText" Text="{Binding RuCMStatusLine}" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Ellipse Width="8" Height="8" Fill="{DynamicResource ThemeOnlineBrush}" VerticalAlignment="Center"
+                       IsVisible="{Binding RuCMOnline}" />
+              <TextBlock Classes="SubText" FontSize="14" Text="{Binding RuCMStatusLine}"
+                         TextTrimming="CharacterEllipsis" MaxWidth="280" />
+            </StackPanel>
           </StackPanel>
 
-          <Button Grid.Column="1" Classes="Primary Big" Margin="24 0 0 0"
-                  Content="{loc:Loc signal-home-play}"
-                  Command="{Binding PlayPressed}"
-                  IsEnabled="{Binding RuCMOnline}" />
+          <!-- Engine chip: opens Settings → Engine. The channel is not switched from here. -->
+          <Button Grid.Column="1" Classes="EngineChip" VerticalAlignment="Top"
+                  Command="{Binding OpenEngineSettings}"
+                  ToolTip.Tip="{loc:Loc signal-home-engine-chip-tip}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                       Fill="{DynamicResource ThemeAccentBrush}" IsVisible="{Binding !EngineChannelExperimental}" />
+              <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                       Fill="{DynamicResource ThemeExperimentalBrush}" IsVisible="{Binding EngineChannelExperimental}" />
+              <TextBlock Text="{Binding EngineChannelLabel}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
         </Grid>
-      </Border>
 
-      <StackPanel Orientation="Horizontal" Spacing="4" Margin="0 10 0 0">
-        <Button Classes="Link" Content="{loc:Loc signal-home-all-servers}"
-                Command="{Binding MainWindowViewModel.SelectTabServers}" />
-        <Button Classes="Link" Content="{loc:Loc signal-discord-rucm}"
-                Command="{Binding MainWindowViewModel.OnRuCMDiscordButtonPressed}"
-                IsEnabled="{Binding MainWindowViewModel.RuCMDiscordAvailable}" />
+        <Button Classes="Primary Play" Command="{Binding PlayPressed}" IsEnabled="{Binding RuCMOnline}">
+          <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
+            <Path Data="M7,4.5 L7,19.5 L19.5,12 Z" Width="16" Height="16" Stretch="Uniform"
+                  Fill="{DynamicResource ThemeAccentForegroundBrush}" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:Loc signal-home-play}" FontSize="20" FontWeight="ExtraBold" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
       </StackPanel>
+    </Border>
+
+    <StackPanel Orientation="Horizontal" Spacing="10" Margin="-6 18 0 0">
+      <Button Classes="TextLink" Command="{Binding MainWindowViewModel.SelectTabServers}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Text="{loc:Loc signal-home-all-servers}" VerticalAlignment="Center" />
+          <Path Classes="NavIcon" Width="14" Height="14" Data="M5,12 L19,12 M13,6 L19,12 L13,18" />
+        </StackPanel>
+      </Button>
+      <Button Classes="TextLink" Command="{Binding MainWindowViewModel.OnRuCMDiscordButtonPressed}"
+              IsEnabled="{Binding MainWindowViewModel.RuCMDiscordAvailable}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Path Classes="NavIcon" Width="16" Height="16" Data="M4,5 L20,5 L20,16 L9,16 L4,20 Z" />
+          <TextBlock Text="{loc:Loc signal-discord-rucm}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
     </StackPanel>
-
-    <!-- Header controls -->
-    <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="4, 0, 4, 6">
-      <TextBlock DockPanel.Dock="Left" Text="{loc:Loc tab-home-favorite-servers}" Classes="NanoHeadingSmall"
-                 VerticalAlignment="Center" />
-      <Button DockPanel.Dock="Right" Classes="OpenLeft" Command="{Binding AddFavoritePressed}"
-              ToolTip.Tip="{loc:Loc tab-home-add-favorite}">
-        <v:IconLabel Icon="{DynamicResource ButtonIcon-plus}" Height="20" Width="20" />
-      </Button>
-      <Button DockPanel.Dock="Right" Classes="OpenRight" Command="{Binding RefreshPressed}"
-              IsEnabled="{Binding RefreshEnabled}"
-              ToolTip.Tip="{loc:Loc tab-home-refresh}">
-        <v:IconLabel Icon="{DynamicResource ButtonIcon-refresh}" Height="20" Width="20" />
-      </Button>
-    </DockPanel>
-
-    <!-- Footer controls -->
-    <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Margin="4 4 4 0" Height="32">
-      <Button DockPanel.Dock="Left" Classes="OpenRight"
-              Content="{loc:Loc tab-home-direct-connect}"
-              Command="{Binding DirectConnectPressed}" />
-      <Button DockPanel.Dock="Left" Classes="OpenLeft"
-              Content="{loc:Loc tab-home-run-content-bundle}"
-              Click="OpenReplayClicked" />
-    </DockPanel>
-
-    <Panel DockPanel.Dock="Bottom" Classes="ScrollViewerSep" />
-    <Panel DockPanel.Dock="Top" Classes="ScrollViewerSep" />
-    <Panel>
-      <mwt:ServerList List="{Binding Favorites}" IsVisible="{Binding !FavoritesEmpty}">
-        <Button Content="{loc:Loc tab-home-go-to-servers-tab}"
-                Command="{Binding MainWindowViewModel.SelectTabServers}" />
-      </mwt:ServerList>
-
-      <StackPanel IsVisible="{Binding FavoritesEmpty}"
-                  Orientation="Vertical" VerticalAlignment="Center">
-        <TextBlock Text="{loc:Loc tab-home-favorites-guide}" HorizontalAlignment="Center"
-                   Margin="0 0 0 10" />
-        <Button Content="{loc:Loc tab-home-go-to-servers-tab}"
-                Command="{Binding MainWindowViewModel.SelectTabServers}"
-                HorizontalAlignment="Center" />
-      </StackPanel>
-    </Panel>
-  </DockPanel>
+  </StackPanel>
 </UserControl>

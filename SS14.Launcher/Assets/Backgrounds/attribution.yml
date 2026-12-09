@@ -1,0 +1,5 @@
+- files: ["Dropship.png"]
+  license: "CC-BY-NC-ND-4.0"
+  copyright: "Image by EB67, commissioned and provided for CMU by ak105intow"
+  source: "https://github.com/cmss13-devs/ColonialMarines14/blob/master/Content.CMU/Resources/Textures/CMU14/Lobby/Dropship.png"
+  notes: "Shipped unmodified. The launcher crops and dims it only when drawing."

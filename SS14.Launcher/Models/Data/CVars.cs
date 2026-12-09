@@ -21,6 +21,11 @@ public static class CVars
     public static readonly CVarDef<int> EngineChannel = CVarDef.Create("EngineChannel", 0);
 
     /// <summary>
+    /// Addresses of recently joined servers, newest first, separated by newlines. Shown under "Recent".
+    /// </summary>
+    public static readonly CVarDef<string> RecentServers = CVarDef.Create("RecentServers", "");
+
+    /// <summary>
     /// Whether the launcher plays its (light) interface animations.
     /// </summary>
     public static readonly CVarDef<bool> Animations = CVarDef.Create("Animations", true);

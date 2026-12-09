@@ -196,6 +196,9 @@ public partial class HomePageViewModel : MainWindowTabViewModel
     [ObservableProperty] private bool _favoritesEmpty = true;
 
     public override string Name => LocalizationManager.Instance.GetString("tab-home-title");
+
+
+    public override Avalonia.Media.Geometry Icon => TabIcons.Home;
     public Control? Control { get; set; }
 
     public bool RefreshEnabled => _serverListCache.Status != RefreshListStatus.UpdatingMaster;
@@ -249,8 +252,18 @@ public partial class HomePageViewModel : MainWindowTabViewModel
 
     private bool TryGetWindow([NotNullWhen(true)] out Window? window)
     {
-        window = (Control is null ? null : TopLevel.GetTopLevel(Control)) as Window;
+        // The home page no longer hosts these dialogs' buttons, so use the main window directly.
+        window = MainWindowViewModel.Control;
         return window != null;
+    }
+
+    /// <summary>Asks the status cache to query every favorite (used by the Servers page "Favorites" filter).</summary>
+    public void UpdateFavoritesStatus()
+    {
+        foreach (var favorite in Favorites)
+        {
+            _statusCache.InitialUpdateStatus(favorite.CacheData);
+        }
     }
 
     public void RefreshPressed()

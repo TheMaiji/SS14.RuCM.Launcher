@@ -161,6 +161,52 @@
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
 
+  <!-- Big "Play" button on the home card, with a soft accent glow. -->
+  <Style Selector="Button.Play">
+    <Setter Property="Height" Value="64" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Effect">
+      <DropShadowEffect OffsetX="0" OffsetY="10" BlurRadius="32" Color="#995B9BFF" />
+    </Setter>
+  </Style>
+  <Style Selector="Button.Play:disabled">
+    <Setter Property="Effect" Value="{x:Null}" />
+  </Style>
+
+  <Style Selector="Button.EngineChip">
+    <Setter Property="Background" Value="#202427" />
+    <Setter Property="Foreground" Value="#C9CCCF" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="-2 0" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.EngineChip:pointerover">
+    <Setter Property="Background" Value="#2A2F33" />
+  </Style>
+
+  <!-- Muted text link with an icon (home page links). -->
+  <Style Selector="Button.TextLink">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeSubTextBrush}" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="Padding" Value="-8 4" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.TextLink:pointerover">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
+  </Style>
+  <Style Selector="Button.TextLink:pointerover Path.NavIcon">
+    <Setter Property="Stroke" Value="{DynamicResource ThemeForegroundBrush}" />
+  </Style>
+  <Style Selector="Button.TextLink:disabled">
+    <Setter Property="Opacity" Value="0.5" />
+  </Style>
+
   <!-- Text-only link button. -->
   <Style Selector="Button.Link">
     <Setter Property="Background" Value="Transparent" />
@@ -194,9 +240,10 @@
     <Setter Property="BorderThickness" Value="0" />
   </Style>
   <Style Selector="ListBox.SideNav > ListBoxItem">
-    <Setter Property="Padding" Value="12 9" />
-    <Setter Property="Margin" Value="0 1" />
-    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Height" Value="44" />
+    <Setter Property="Padding" Value="12 0" />
+    <Setter Property="Margin" Value="0 2" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Foreground" Value="{DynamicResource ThemeSubTextBrush}" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
@@ -204,14 +251,126 @@
     <Setter Property="CornerRadius" Value="8" />
   </Style>
   <Style Selector="ListBox.SideNav > ListBoxItem:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource ThemeTabItemHoveredBrush}" />
+    <Setter Property="Background" Value="#B3181B1D" />
   </Style>
   <Style Selector="ListBox.SideNav > ListBoxItem:selected /template/ ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource ThemeTabItemSelectedBrush}" />
+    <Setter Property="Background" Value="#E61D2124" />
   </Style>
   <Style Selector="ListBox.SideNav > ListBoxItem:selected">
     <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
-    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="Path.NavIcon">
+    <Setter Property="Width" Value="18" />
+    <Setter Property="Height" Value="18" />
+    <Setter Property="Stretch" Value="Uniform" />
+    <Setter Property="StrokeThickness" Value="1.7" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+    <Setter Property="Stroke" Value="{DynamicResource ThemeSubTextBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ListBoxItem:selected Path.NavIcon, Button.NavLink:pointerover Path.NavIcon">
+    <Setter Property="Stroke" Value="{DynamicResource ThemeForegroundBrush}" />
+  </Style>
+
+  <!-- Sidebar link that looks like a nav item. -->
+  <Style Selector="Button.NavLink">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeSubTextBrush}" />
+    <Setter Property="Height" Value="44" />
+    <Setter Property="Padding" Value="-2 0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.NavLink:pointerover">
+    <Setter Property="Background" Value="#B3181B1D" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
+  </Style>
+  <Style Selector="Button.NavLink:disabled">
+    <Setter Property="Opacity" Value="0.5" />
+  </Style>
+
+  <!-- Outlined secondary button (mockup "gh"). -->
+  <Style Selector="Button.Ghost">
+    <Setter Property="Background" Value="#80141719" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.Ghost:pointerover">
+    <Setter Property="Background" Value="#1B1F21" />
+  </Style>
+
+  <!-- Pill toggle (server filter tabs). -->
+  <Style Selector="ListBox.Pills">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate>
+        <StackPanel Orientation="Horizontal" Spacing="6" />
+      </ItemsPanelTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ListBox.Pills > ListBoxItem">
+    <Setter Property="Height" Value="34" />
+    <Setter Property="Padding" Value="14 0" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeSubTextBrush}" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="ListBox.Pills > ListBoxItem /template/ ContentPresenter">
+    <Setter Property="CornerRadius" Value="17" />
+  </Style>
+  <Style Selector="ListBox.Pills > ListBoxItem:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#181B1D" />
+  </Style>
+  <Style Selector="ListBox.Pills > ListBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="#1D2124" />
+  </Style>
+  <Style Selector="ListBox.Pills > ListBoxItem:selected">
+    <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
+  </Style>
+
+  <!-- Server rows (list + detail layout). -->
+  <Style Selector="ListBox.ServerRows">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="ListBox.ServerRows > ListBoxItem">
+    <Setter Property="Height" Value="52" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="0 1" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ListBox.ServerRows > ListBoxItem /template/ ContentPresenter">
+    <Setter Property="CornerRadius" Value="10" />
+  </Style>
+  <Style Selector="ListBox.ServerRows > ListBoxItem:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#CC171A1C" />
+  </Style>
+  <Style Selector="ListBox.ServerRows > ListBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="#E61F2326" />
+  </Style>
+
+  <!-- Text inputs. -->
+  <Style Selector="TextBox">
+    <Setter Property="Background" Value="#E616191B" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ThemeLineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="MinHeight" Value="42" />
+    <Setter Property="Padding" Value="12 0" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundBrush}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource ThemeForegroundBrush}" />
+  </Style>
+  <Style Selector="TextBox:pointerover">
+    <Setter Property="BorderBrush" Value="#3A4045" />
+  </Style>
+  <Style Selector="TextBox:focus">
+    <Setter Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}" />
   </Style>
 
   <!-- Radio cards (engine channel picker). -->

@@ -1,5 +1,10 @@
 using System;
 using System.ComponentModel;
+using System.Threading.Tasks;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
+using Avalonia.Threading;
+using Serilog;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
@@ -31,6 +36,33 @@ public sealed partial class MainWindowContent : UserControl
     public MainWindowContent()
     {
         InitializeComponent();
+        LoadBackdrop();
+    }
+
+    // The source art is 4680×3310 and also carries a title on its right third.
+    // Decode it at a reduced width off the UI thread (keeps memory low) and draw only the illustration part.
+    // The file itself is shipped unmodified (CC-BY-NC-ND-4.0, see Assets/Backgrounds/attribution.yml).
+    private const int BackdropDecodeWidth = 2400;
+    private static readonly PixelRect BackdropCrop = new(0, 198, 1596, 1326);
+
+    private async void LoadBackdrop()
+    {
+        try
+        {
+            // Decoding is the slow part and is thread-safe; the CroppedBitmap wrapper must live on the UI thread.
+            var bitmap = await Task.Run(() =>
+            {
+                using var stream = AssetLoader.Open(new Uri("avares://SS14.Launcher/Assets/Backgrounds/Dropship.png"));
+                return Bitmap.DecodeToWidth(stream, BackdropDecodeWidth, BitmapInterpolationMode.MediumQuality);
+            });
+
+            await Dispatcher.UIThread.InvokeAsync(() => Backdrop.Source = new CroppedBitmap(bitmap, BackdropCrop));
+        }
+        catch (Exception e)
+        {
+            // Decorative only: the launcher works the same without it.
+            Log.Warning(e, "Failed to load backdrop image");
+        }
     }
 
     protected override void OnDataContextChanged(EventArgs e)

@@ -42,3 +42,21 @@ signal-connect-stage-2 = Downloading the engine
 signal-connect-stage-3 = Downloading content
 signal-connect-stage-4 = Verifying files
 signal-connect-stage-5 = Starting the game
+
+signal-servers-mode-all = All
+signal-servers-mode-favorites = Favorites
+signal-servers-mode-recent = Recent
+signal-servers-sort = Sort
+signal-servers-sort-players = by players
+signal-servers-sort-name = by name
+signal-servers-search = Search by name
+signal-servers-col-round = Round
+signal-servers-col-players = Players
+signal-servers-col-status = Status
+signal-servers-online = online
+signal-servers-favorite-tip = Favorite
+signal-servers-official = Official server
+signal-servers-replay = Open replay
+
+signal-window-title = SIGNAL — RuCM launcher
+signal-servers-direct = Direct connect

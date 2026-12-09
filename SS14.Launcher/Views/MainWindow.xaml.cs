@@ -42,7 +42,7 @@ public partial class MainWindow : Window
 
     private void ReloadTitle()
     {
-        Title = LocalizationManager.Instance.GetString("main-window-title");
+        Title = LocalizationManager.Instance.GetString("signal-window-title");
     }
 
     protected override void OnDataContextChanged(EventArgs e)

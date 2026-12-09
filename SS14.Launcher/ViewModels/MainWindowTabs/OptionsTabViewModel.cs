@@ -31,6 +31,9 @@ public class OptionsTabViewModel : MainWindowTabViewModel
 
     public override string Name => LocalizationManager.Instance.GetString("tab-options-title");
 
+
+    public override Avalonia.Media.Geometry Icon => TabIcons.Settings;
+
     // ===== Sections =====
 
     public const string SectionAccount = "account";

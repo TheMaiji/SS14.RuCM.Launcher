@@ -4,67 +4,232 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:mainWindowTabs="clr-namespace:SS14.Launcher.ViewModels.MainWindowTabs"
              xmlns:mainWindowTabsViews="clr-namespace:SS14.Launcher.Views.MainWindowTabs"
+             xmlns:models="clr-namespace:SS14.Launcher.Models"
+             xmlns:controls="clr-namespace:SS14.Launcher.Controls"
              xmlns:loc="clr-namespace:SS14.Launcher.Localization"
              xmlns:views="clr-namespace:SS14.Launcher.Views"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             mc:Ignorable="d" d:DesignWidth="1060" d:DesignHeight="720"
              x:Class="SS14.Launcher.Views.MainWindowTabs.ServerListTabView">
   <Design.DataContext>
     <mainWindowTabs:ServerListTabViewModel />
   </Design.DataContext>
 
   <UserControl.Styles>
-    <Style Selector=":is(mainWindowTabsViews|ServerList).filtersClosed">
-      <Setter Property="Grid.RowSpan" Value="3"></Setter>
+    <!-- Favorite star: outline, filled blue when on. -->
+    <Style Selector="Button.Star">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="-14 0" />
+      <Setter Property="Width" Value="36" />
+      <Setter Property="Height" Value="44" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.Star Path">
+      <Setter Property="Stroke" Value="#5E6368" />
+      <Setter Property="Fill" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.Star:pointerover Path">
+      <Setter Property="Stroke" Value="{DynamicResource ThemeSubTextBrush}" />
+    </Style>
+    <Style Selector="Button.Star.On Path">
+      <Setter Property="Stroke" Value="{DynamicResource ThemeAccentBrush}" />
+      <Setter Property="Fill" Value="{DynamicResource ThemeAccentBrush}" />
+    </Style>
+    <Style Selector="Button.Star.Big">
+      <Setter Property="Width" Value="52" />
+      <Setter Property="Height" Value="52" />
+      <Setter Property="Background" Value="#80141719" />
+    </Style>
+
+    <Style Selector="TextBlock.Head">
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="Foreground" Value="{DynamicResource ThemeForegroundMutedBrush}" />
+    </Style>
+    <Style Selector="controls|TimerTextCell">
+      <Setter Property="Foreground" Value="{DynamicResource ThemeSubTextBrush}" />
+      <Setter Property="FontSize" Value="14" />
     </Style>
   </UserControl.Styles>
 
-  <DockPanel LastChildFill="True">
-    <TextBlock DockPanel.Dock="Top" Classes="PageTitle" Text="{loc:Loc tab-servers-title}" Margin="4 4 4 14" />
+  <DockPanel>
+    <!-- ===== Detail card ===== -->
+    <Border DockPanel.Dock="Right" Width="380" Margin="28 0 0 0" CornerRadius="14" Background="#E615181A"
+            IsVisible="{Binding HasSelection}">
+      <DockPanel Margin="26" DataContext="{Binding SelectedServer}">
+        <!-- Favorite + Play -->
+        <Grid DockPanel.Dock="Bottom" ColumnDefinitions="52,*" Margin="0 16 0 0">
+          <Button Grid.Column="0" Classes="Star Big" Classes.On="{Binding IsFavorite}"
+                  Command="{Binding FavoriteButtonCommand}"
+                  ToolTip.Tip="{loc:Loc signal-servers-favorite-tip}">
+            <Path Width="19" Height="19" Stretch="Uniform" StrokeThickness="1.7" StrokeJoin="Round"
+                  Data="M12,3.5 L14.6,8.8 L20.5,9.7 L16.2,13.8 L17.2,19.6 L12,16.9 L6.8,19.6 L7.8,13.8 L3.5,9.7 L9.4,8.8 Z" />
+          </Button>
+          <Button Grid.Column="1" Classes="Primary" Margin="8 0 0 0" Height="52"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                  FontSize="16" Content="{loc:Loc signal-home-play}"
+                  IsEnabled="{Binding IsOnline}" Command="{Binding ConnectCommand}" />
+        </Grid>
 
-    <DockPanel DockPanel.Dock="Bottom" Margin="4 8 4 0" Height="34">
-      <Button DockPanel.Dock="Right" Command="{Binding RefreshPressed}"
-              IsEnabled="{Binding RefreshEnabled}"
-              Classes="OpenLeft" ToolTip.Tip="{loc:Loc tab-servers-refresh}">
-        <views:IconLabel Icon="{DynamicResource ButtonIcon-refresh}" Height="20" Width="20" />
-      </Button>
-      <ToggleButton DockPanel.Dock="Right" IsChecked="{Binding FiltersVisible}" Classes="OpenRight"
-                    Content="{Binding Filters.FiltersText}" />
-      <TextBox DockPanel.Dock="Right" Text="{Binding SearchString, Mode=TwoWay}"
-               PlaceholderText="{loc:Loc tab-servers-search-watermark}"
-               UseFloatingPlaceholder="False"
-               Margin="0 0 8 0" />
-    </DockPanel>
+        <StackPanel DockPanel.Dock="Top" Spacing="8">
+          <TextBlock Text="{loc:Loc signal-servers-official}" FontSize="13" FontWeight="SemiBold"
+                     Foreground="{DynamicResource ThemeAccentBrush}" IsVisible="{Binding IsRuCM}" />
+          <Border Classes="Badge Offline" HorizontalAlignment="Left" IsVisible="{Binding IsOffline}">
+            <TextBlock Text="{loc:Loc server-entry-offline}" />
+          </Border>
+          <TextBlock Text="{Binding Name}" FontSize="24" FontWeight="Bold" TextWrapping="Wrap" LineHeight="29" />
+          <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HaveData}">
+            <TextBlock Classes="SubText" FontSize="14" Text="{Binding PlayerCountString}" />
+            <TextBlock Classes="SubText" FontSize="14" Text="·" />
+            <controls:TimerTextCell Value="{Binding RoundStartTime}"
+                                    IsVisible="{Binding RoundStatusString, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+            <TextBlock Classes="SubText" FontSize="14" Text="{Binding RoundStatusString}"
+                       IsVisible="{Binding RoundStatusString, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+        </StackPanel>
 
-    <Panel DockPanel.Dock="Bottom" Classes="ScrollViewerSep" />
+        <ScrollViewer Margin="0 16 0 0" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="16">
+            <TextBlock Text="{Binding Description}" TextWrapping="Wrap" FontSize="14" LineHeight="22"
+                       Foreground="#C9CCCF" />
+            <ItemsControl ItemsSource="{Binding CacheData.Links}" IsVisible="{Binding HasLinks}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:ServerInfoLink">
+                  <views:ServerInfoLinkControl DataContext="{Binding}" Margin="0 0 6 6" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
 
-    <Grid>
-      <Grid.RowDefinitions>
-        <RowDefinition Height="*" MinHeight="180" /> <!-- Server List -->
-        <RowDefinition Height="4" /> <!-- Grabber -->
-        <RowDefinition MinHeight="150" /> <!-- Filters Pane -->
-      </Grid.RowDefinitions>
+    <!-- ===== List ===== -->
+    <DockPanel>
+      <!-- Title + actions -->
+      <DockPanel DockPanel.Dock="Top" Margin="0 0 0 18">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button Classes="Ghost" Content="{loc:Loc signal-servers-direct}" Command="{Binding DirectConnectPressed}"
+                  ToolTip.Tip="{loc:Loc tab-home-direct-connect}" />
+          <Button Classes="Ghost" Content="{loc:Loc signal-servers-replay}" Click="OpenReplayClicked" />
+          <Button Classes="Ghost" IsVisible="{Binding IsModeFavorites}" Command="{Binding AddFavoritePressed}"
+                  ToolTip.Tip="{loc:Loc tab-home-add-favorite}">
+            <views:IconLabel Icon="{DynamicResource ButtonIcon-plus}" Height="18" Width="18" />
+          </Button>
+          <Button Classes="Ghost" Command="{Binding RefreshPressed}" IsEnabled="{Binding RefreshEnabled}"
+                  ToolTip.Tip="{loc:Loc tab-servers-refresh}">
+            <views:IconLabel Icon="{DynamicResource ButtonIcon-refresh}" Height="18" Width="18" />
+          </Button>
+        </StackPanel>
+        <TextBlock Text="{loc:Loc tab-servers-title}" FontSize="26" FontWeight="Bold" VerticalAlignment="Center" />
+      </DockPanel>
 
-      <!-- Main server list table -->
-      <mainWindowTabsViews:ServerList Grid.Row="0" DockPanel.Dock="Top" List="{Binding SearchedServers}"
-                                      ListText="{Binding ListText}"
-                                      SpinnerVisible="{Binding SpinnerVisible}"
-                                      ShowHeader="True"
-                                      Classes.filtersClosed="{Binding !FiltersVisible}" />
+      <!-- Search + sort -->
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0 0 0 18">
+        <TextBox Grid.Column="0" Text="{Binding SearchString, Mode=TwoWay}"
+                 PlaceholderText="{loc:Loc signal-servers-search}" UseFloatingPlaceholder="False" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12 0 0 0">
+          <TextBlock Classes="SubText" FontSize="14" Text="{loc:Loc signal-servers-sort}" VerticalAlignment="Center" />
+          <ComboBox ItemsSource="{Binding SortNames}" SelectedIndex="{Binding SortIndex, Mode=TwoWay}"
+                    MinHeight="42" MinWidth="150" CornerRadius="10" VerticalContentAlignment="Center" />
+        </StackPanel>
+      </Grid>
 
-      <GridSplitter Grid.Row="1" BorderThickness="0"
-                    HorizontalAlignment="Stretch"
-                    ResizeDirection="Rows"
-                    IsVisible="{Binding FiltersVisible}">
-      </GridSplitter>
+      <!-- All / Favorites / Recent, and the hub filters toggle -->
+      <DockPanel DockPanel.Dock="Top" Margin="0 0 0 18">
+        <ToggleButton DockPanel.Dock="Right" MinHeight="34" Padding="0 4" VerticalAlignment="Center"
+                      IsVisible="{Binding IsModeAll}"
+                      IsChecked="{Binding FiltersVisible}" Content="{Binding Filters.FiltersText}" />
+        <ListBox Classes="Pills" ItemsSource="{Binding ModeNames}" SelectedIndex="{Binding ModeIndex, Mode=TwoWay}" />
+      </DockPanel>
 
-      <!-- Filters dialog -->
-      <Border Grid.Row="2" DockPanel.Dock="Bottom"
-              IsVisible="{Binding FiltersVisible}"
-              BoxShadow="0 -2 4 Black">
-        <Panel Background="{DynamicResource ThemeBackgroundBrush}">
-          <mainWindowTabsViews:ServerListFiltersView DataContext="{Binding Filters}" />
-        </Panel>
+      <!-- Column headings -->
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="40,*,80,90,96" Margin="0 0 16 6">
+        <TextBlock Grid.Column="1" Classes="Head" Text="{loc:Loc tab-servers-table-name}" />
+        <TextBlock Grid.Column="2" Classes="Head" Text="{loc:Loc signal-servers-col-round}" HorizontalAlignment="Right" />
+        <TextBlock Grid.Column="3" Classes="Head" Text="{loc:Loc signal-servers-col-players}" HorizontalAlignment="Right" />
+        <TextBlock Grid.Column="4" Classes="Head" Text="{loc:Loc signal-servers-col-status}" HorizontalAlignment="Right" />
+      </Grid>
+
+      <!-- Hub filters, as in the official launcher (All only) -->
+      <Border DockPanel.Dock="Bottom" Height="230" Margin="0 10 0 0" CornerRadius="12" ClipToBounds="True"
+              Background="#E615181A">
+        <Border.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.And}">
+            <Binding Path="FiltersVisible" />
+            <Binding Path="IsModeAll" />
+          </MultiBinding>
+        </Border.IsVisible>
+        <mainWindowTabsViews:ServerListFiltersView DataContext="{Binding Filters}" />
       </Border>
-    </Grid>
+
+      <Panel>
+        <ListBox Classes="ServerRows" ItemsSource="{Binding SearchedServers}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 SelectedItem="{Binding SelectedServer, Mode=TwoWay}"
+                 DoubleTapped="RowDoubleTapped">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="mainWindowTabs:ServerEntryViewModel">
+              <Grid ColumnDefinitions="40,*,80,90,96" Margin="0 0 16 0" Background="Transparent">
+                <Button Grid.Column="0" Classes="Star" Classes.On="{Binding IsFavorite}" Margin="4 0 0 0"
+                        Command="{Binding FavoriteButtonCommand}"
+                        ToolTip.Tip="{loc:Loc signal-servers-favorite-tip}">
+                  <Path Width="17" Height="17" Stretch="Uniform" StrokeThickness="1.7" StrokeJoin="Round"
+                        Data="M12,3.5 L14.6,8.8 L20.5,9.7 L16.2,13.8 L17.2,19.6 L12,16.9 L6.8,19.6 L7.8,13.8 L3.5,9.7 L9.4,8.8 Z" />
+                </Button>
+
+                <DockPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock DockPanel.Dock="Right" Text="RuCM" FontSize="12" FontWeight="SemiBold" Margin="10 0 0 0"
+                             VerticalAlignment="Center"
+                             Foreground="{DynamicResource ThemeAccentBrush}" IsVisible="{Binding IsRuCM}" />
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+
+                <Panel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding HaveData}">
+                  <controls:TimerTextCell Value="{Binding RoundStartTime}"
+                                          IsVisible="{Binding RoundStatusString, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+                  <TextBlock Classes="SubText" FontSize="14" Text="{Binding RoundStatusString}"
+                             IsVisible="{Binding RoundStatusString, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </Panel>
+
+                <TextBlock Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center"
+                           Foreground="#C9CCCF" Text="{Binding PlayerCountString}" IsVisible="{Binding HaveData}" />
+
+                <Panel Grid.Column="4" HorizontalAlignment="Right" VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding HaveData}">
+                    <Ellipse Width="7" Height="7" Fill="{DynamicResource ThemeOnlineBrush}" VerticalAlignment="Center" />
+                    <TextBlock Classes="SubText" FontSize="14" Text="{loc:Loc signal-servers-online}" />
+                  </StackPanel>
+                  <Border Classes="Badge Offline" IsVisible="{Binding IsOffline}">
+                    <TextBlock Text="{loc:Loc server-entry-offline}" />
+                  </Border>
+                  <TextBlock Classes="Caption" Text="…">
+                    <TextBlock.IsVisible>
+                      <MultiBinding Converter="{x:Static BoolConverters.And}">
+                        <Binding Path="!HaveData" />
+                        <Binding Path="!IsOffline" />
+                      </MultiBinding>
+                    </TextBlock.IsVisible>
+                  </TextBlock>
+                </Panel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Status / empty text -->
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" IsHitTestVisible="False">
+          <Viewbox Width="36" Height="36" IsVisible="{Binding SpinnerVisible}">
+            <views:DungSpinner IsVisible="{Binding SpinnerVisible}" />
+          </Viewbox>
+          <TextBlock Classes="SubText" Text="{Binding ListText}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="400" />
+        </StackPanel>
+      </Panel>
+    </DockPanel>
   </DockPanel>
 </UserControl>

@@ -173,6 +173,11 @@ public sealed class ServerEntryViewModel : ObservableRecipient, IRecipient<Favor
 
     public bool IsOffline => _cacheData.Status == ServerStatusCode.Offline;
 
+    /// <summary>Marks RuCM servers in the list (blue "RuCM" label, listed first).</summary>
+    public bool IsRuCM => Name.Contains(ConfigConstants.RuCMServerNameMatch, StringComparison.OrdinalIgnoreCase);
+
+    public bool HasLinks => _cacheData.Links is { Length: > 0 };
+
     public string FallbackName
     {
         get => _fallbackName;
@@ -216,6 +221,7 @@ public sealed class ServerEntryViewModel : ObservableRecipient, IRecipient<Favor
         }
 
         _cfg.CommitConfig();
+        OnPropertyChanged(nameof(IsFavorite));
     }
 
     public async void FavoriteEditPressed()
@@ -313,7 +319,11 @@ public sealed class ServerEntryViewModel : ObservableRecipient, IRecipient<Favor
                 OnPropertyChanged(nameof(IsOffline));
                 break;
 
+            case nameof(ServerStatusData.Links):
+                OnPropertyChanged(nameof(HasLinks));
+                break;
             case nameof(IServerStatusData.Name):
+                OnPropertyChanged(nameof(IsRuCM));
                 OnPropertyChanged(nameof(Name));
                 break;
 

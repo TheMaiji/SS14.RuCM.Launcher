@@ -42,3 +42,21 @@ signal-connect-stage-2 = Загрузка движка
 signal-connect-stage-3 = Загрузка контента
 signal-connect-stage-4 = Проверка файлов
 signal-connect-stage-5 = Запуск игры
+
+signal-servers-mode-all = Все
+signal-servers-mode-favorites = Избранное
+signal-servers-mode-recent = Недавние
+signal-servers-sort = Сортировка
+signal-servers-sort-players = по онлайну
+signal-servers-sort-name = по названию
+signal-servers-search = Поиск по названию
+signal-servers-col-round = Раунд
+signal-servers-col-players = Игроки
+signal-servers-col-status = Статус
+signal-servers-online = онлайн
+signal-servers-favorite-tip = В избранное
+signal-servers-official = Официальный сервер
+signal-servers-replay = Открыть повтор
+
+signal-window-title = SIGNAL — лаунчер RuCM
+signal-servers-direct = Прямое подключение
